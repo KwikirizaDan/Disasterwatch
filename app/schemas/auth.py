@@ -34,13 +34,13 @@ class UserProfileOut(ORMModel):
     created_at: datetime
 
 
+class ClerkIdentityOut(BaseModel):
+    user_id: str
+    session_id: str | None = None
+
+
 class AuthUserOut(ORMModel):
     user: UserProfileOut
+    clerk: ClerkIdentityOut
     permissions: list[str] = Field(default_factory=list)
     notification_preferences: dict[str, Any] = Field(default_factory=dict)
-
-
-class TokenOut(BaseModel):
-    access_token: str
-    token_type: Literal["bearer"] = "bearer"
-    expires_in: int

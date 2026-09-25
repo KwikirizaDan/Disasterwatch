@@ -42,7 +42,7 @@ class UserProfile(Base):
         CheckConstraint(
             "role IN ('admin', 'responder', 'reporter', 'viewer', 'subscriber', "
             "'analyst', 'moderator', 'user')",
-            name="user_role",
+            name="ck_user_profiles_user_role",
         ),
         UniqueConstraint(
             "auth_provider", "auth_subject", name="uq_user_profiles_external_identity"

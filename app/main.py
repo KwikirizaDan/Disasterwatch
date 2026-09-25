@@ -15,6 +15,7 @@ from app.db.base import Base
 from app.db.engine import dispose_engine, engine
 from app.routers import (
     api_access,
+    auth,
     districts,
     events,
     field_reports,
@@ -85,6 +86,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type", "X-API-Key", "Idempotency-Key"],
     )
 
+    app.include_router(auth.router, prefix="/v1/auth", tags=["Authentication"])
     app.include_router(events.router, prefix="/v1/events", tags=["Events"])
     app.include_router(districts.router, prefix="/v1/districts", tags=["Districts"])
     app.include_router(verifications.router, prefix="/v1/events", tags=["Verifications"])

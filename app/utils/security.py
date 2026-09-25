@@ -5,11 +5,9 @@ import hashlib
 import re
 import secrets
 import uuid
-from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from jose import JWTError, jwt
-from passlib.hash import bcrypt
+import bcrypt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,28 +16,6 @@ from app.config import settings
 
 _API_KEY_RE = re.compile(r"^dm_(live|test)_([0-9a-f]{32})_([A-Za-z0-9_-]{32,})$")
 _UG_PHONE_RE = re.compile(r"^(?:\+?256|0)?(7\d{8})$")
-
-
-def create_access_token(subject: str | uuid.UUID, expires_minutes: int | None = None) -> str:
-    now = datetime.now(UTC)
-    expires = now + timedelta(minutes=expires_minutes or settings.JWT_EXPIRE_MINUTES)
-    return jwt.encode(
-        {"sub": str(subject), "iat": now, "exp": expires},
-        settings.JWT_SECRET,
-        algorithm=settings.JWT_ALGORITHM,
-    )
-
-
-def decode_jwt(token: str) -> dict[str, Any] | None:
-    try:
-        payload = jwt.decode(
-            token,
-            settings.JWT_SECRET,
-            algorithms=[settings.JWT_ALGORITHM],
-        )
-    except JWTError:
-        return None
-    return payload if payload.get("sub") else None
 
 
 def normalize_ug_phone(phone: str) -> str:
@@ -61,14 +37,11 @@ def stable_verifier_key(phone: str) -> str:
     return hashlib.sha256(f"{settings.APP_SECRET_KEY}:verification:{normalized}".encode()).hexdigest()
 
 
-def _bcrypt_hasher() -> Any:
-    return bcrypt.using(rounds=12)
-
-
 def hash_api_key(raw_key: str) -> str:
     # Pre-hashing allows long, random API keys without bcrypt's 72-byte limit.
     digest = hashlib.sha256(raw_key.encode()).digest()
-    return f"bcrypt_sha256${_bcrypt_hasher().hash(digest)}"
+    encoded = bcrypt.hashpw(digest, bcrypt.gensalt(rounds=12)).decode()
+    return f"bcrypt_sha256${encoded}"
 
 
 def verify_api_key_hash(raw_key: str, encoded_hash: str) -> bool:
@@ -77,7 +50,7 @@ def verify_api_key_hash(raw_key: str, encoded_hash: str) -> bool:
         if algorithm != "bcrypt_sha256":
             return False
         digest = hashlib.sha256(raw_key.encode()).digest()
-        return bool(_bcrypt_hasher().verify(digest, value))
+        return bool(bcrypt.checkpw(digest, value.encode()))
     except (ValueError, TypeError):
         return False
 

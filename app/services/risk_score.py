@@ -15,6 +15,30 @@ from app.models.district_risk_score import DistrictRiskScore
 from app.models.weather_snapshot import WeatherSnapshot
 
 
+def risk_level(score: Decimal) -> str:
+    value = float(score)
+    if value >= 80:
+        return "critical"
+    if value >= 60:
+        return "high"
+    if value >= 40:
+        return "elevated"
+    if value >= 20:
+        return "moderate"
+    return "low"
+
+
+def risk_explanation(level: str, event_count: int, rainfall: float) -> str:
+    if event_count == 0 and rainfall < 20:
+        return "No significant recent incident or rainfall signal detected."
+    drivers = []
+    if event_count:
+        drivers.append(f"{event_count} active incident(s) in the last 30 days")
+    if rainfall >= 20:
+        drivers.append(f"{rainfall:.1f} mm of rain in the last 24 hours")
+    return f"{level.title()} risk driven by " + " and ".join(drivers) + "."
+
+
 async def recalculate_district_risk() -> dict[str, Any]:
     """Recalculate and persist one risk score per active district."""
     now = datetime.now(UTC)
@@ -86,7 +110,7 @@ async def recalculate_district_risk() -> dict[str, Any]:
             humidity_component = min(10.0, max(0.0, float(humidity) - 70.0) * 0.3)
             unresolved_component = min(5.0, sum(1 for item in event_factors if item[2] > item[3]) * 1.5)
             score = Decimal(str(round(min(100.0, event_component + rainfall_component + humidity_component + unresolved_component), 2)))
-            level = self._level(score)
+            level = risk_level(score)
             factors = {
                 "event_component": round(event_component, 2),
                 "rainfall_component": round(rainfall_component, 2),
@@ -96,7 +120,9 @@ async def recalculate_district_risk() -> dict[str, Any]:
                 "rainfall_24h_mm": float(precipitation),
                 "humidity_percent": float(humidity),
             }
-            explanation = self._explanation(level, len(event_factors), float(precipitation))
+            explanation = risk_explanation(
+                level, len(event_factors), float(precipitation)
+            )
 
             values = {
                 "district_id": district.id,
@@ -128,27 +154,3 @@ async def recalculate_district_risk() -> dict[str, Any]:
 
         await session.commit()
         return {"calculated": len(results), "districts": results}
-
-    @staticmethod
-    def _level(score: Decimal) -> str:
-        value = float(score)
-        if value >= 80:
-            return "critical"
-        if value >= 60:
-            return "high"
-        if value >= 40:
-            return "elevated"
-        if value >= 20:
-            return "moderate"
-        return "low"
-
-    @staticmethod
-    def _explanation(level: str, event_count: int, rainfall: float) -> str:
-        if event_count == 0 and rainfall < 10:
-            return "No significant recent incident or rainfall signal detected."
-        drivers = []
-        if event_count:
-            drivers.append(f"{event_count} active incident(s) in the last 30 days")
-        if rainfall >= 20:
-            drivers.append(f"{rainfall:.1f} mm of rain in the last 24 hours")
-        return f"{level.title()} risk driven by " + " and ".join(drivers) + "."

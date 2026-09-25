@@ -21,6 +21,25 @@ config.set_main_option("sqlalchemy.url", settings.DATABASE_URL.replace("%", "%%"
 target_metadata = Base.metadata
 
 
+def include_object(
+    object: object,
+    name: str | None,
+    object_type: str,
+    reflected: bool,
+    compare_to: object | None,
+) -> bool:
+    """Ignore PostGIS-owned reference tables and views."""
+    postgis_objects = {
+        "spatial_ref_sys",
+        "geometry_columns",
+        "geography_columns",
+        "raster_columns",
+        "raster_overviews",
+        "spatial_index_history",
+    }
+    return not (object_type in {"table", "view"} and name in postgis_objects)
+
+
 def run_migrations_offline() -> None:
     context.configure(
         url=settings.DATABASE_URL,
@@ -29,6 +48,7 @@ def run_migrations_offline() -> None:
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
         compare_server_default=True,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()
@@ -40,6 +60,7 @@ def do_run_migrations(connection: object) -> None:
         target_metadata=target_metadata,
         compare_type=True,
         compare_server_default=True,
+        include_object=include_object,
     )
     with context.begin_transaction():
         context.run_migrations()

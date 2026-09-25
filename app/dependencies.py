@@ -1,17 +1,27 @@
 """Reusable FastAPI dependencies."""
 
 from collections.abc import AsyncGenerator
+from dataclasses import dataclass
 from typing import Annotated
-import uuid
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.clerk import (
+    ClerkAccountError,
+    ClerkAuthenticationError,
+    ClerkConfigurationError,
+    ClerkIdentity,
+    ClerkProfileConflictError,
+    ClerkServiceError,
+    get_or_create_clerk_profile,
+    verify_clerk_session_token,
+)
 from app.db.engine import AsyncSessionLocal
 from app.models.api_key import APIKey
 from app.models.user_profile import UserProfile
-from app.utils.security import decode_jwt, verify_api_key
+from app.utils.security import verify_api_key
 
 
 async def get_db() -> AsyncGenerator[AsyncSession, None]:
@@ -32,31 +42,63 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 
-async def get_current_user(
+@dataclass(frozen=True, slots=True)
+class AuthenticatedPrincipal:
+    user: UserProfile
+    clerk_identity: ClerkIdentity
+
+
+async def get_clerk_principal(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None,
         Security(bearer_scheme),
     ],
     db: DbSession,
-) -> UserProfile:
+) -> AuthenticatedPrincipal:
     unauthorized = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid or missing access token",
+        detail="Invalid or missing Clerk session token",
         headers={"WWW-Authenticate": "Bearer"},
     )
     if not credentials:
         raise unauthorized
-    payload = decode_jwt(credentials.credentials)
-    if not payload:
-        raise unauthorized
+
     try:
-        user_id = uuid.UUID(str(payload["sub"]))
-    except (ValueError, KeyError, TypeError) as exc:
+        identity = await verify_clerk_session_token(credentials.credentials)
+    except ClerkAuthenticationError as exc:
         raise unauthorized from exc
-    user = await db.get(UserProfile, user_id)
-    if not user or not user.is_active:
-        raise unauthorized
-    return user
+    except (ClerkConfigurationError, ClerkServiceError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Clerk authentication is temporarily unavailable",
+        ) from exc
+
+    try:
+        user = await get_or_create_clerk_profile(db, identity)
+    except ClerkAccountError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+    except ClerkProfileConflictError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=str(exc),
+        ) from exc
+    except (ClerkConfigurationError, ClerkServiceError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Clerk user provisioning is temporarily unavailable",
+        ) from exc
+
+    return AuthenticatedPrincipal(user=user, clerk_identity=identity)
+
+
+CurrentPrincipal = Annotated[AuthenticatedPrincipal, Depends(get_clerk_principal)]
+
+
+async def get_current_user(principal: CurrentPrincipal) -> UserProfile:
+    return principal.user
 
 
 CurrentUser = Annotated[UserProfile, Depends(get_current_user)]

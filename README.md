@@ -7,7 +7,7 @@ Production-oriented FastAPI backend for DisasterMap Uganda, designed and maintai
 - Public event map API with district, category, severity, status, and date filters
 - District reference data, seven-day forecasts, and explainable risk scores
 - ReliefWeb, WHO, FAO GIEWS, and Open-Meteo ingestion adapters
-- JWT-protected subscriptions, Flutterwave mobile-money payments, and renewal reminders
+- Clerk-managed user authentication, role-aware subscriptions, Flutterwave mobile-money payments, and renewal reminders
 - Public SMS/API event confirmation and dispute capture without storing raw phone numbers
 - Field-report intake and administrator moderation
 - API-key access for NGO/government integrations with Redis rate limiting
@@ -85,15 +85,16 @@ python -m app.scheduler
 | GET | `/v1/events` | Public |
 | GET | `/v1/events/{event_id}` | Public |
 | POST | `/v1/events/{event_id}/verify` | Public/rate-limit at gateway |
-| POST | `/v1/events/{event_id}/broadcast` | Admin JWT |
+| POST | `/v1/events/{event_id}/broadcast` | Clerk session + local admin role |
 | GET | `/v1/districts` | Public |
 | GET | `/v1/districts/{district_id}/forecast` | Public |
 | GET | `/v1/districts/{district_id}/risk` | Public |
-| GET/POST | `/v1/me/subscription` | User JWT |
-| POST | `/v1/payments/initiate` | User JWT |
-| GET | `/v1/payments/me/payments` | User JWT |
+| GET | `/v1/auth/me` | Clerk session JWT |
+| GET/POST | `/v1/me/subscription` | Clerk session JWT |
+| POST | `/v1/payments/initiate` | Clerk session JWT |
+| GET | `/v1/payments/me/payments` | Clerk session JWT |
 | POST | `/v1/field-reports` | Public |
-| GET/PATCH | `/v1/field-reports...` | Admin JWT |
+| GET/PATCH | `/v1/field-reports...` | Clerk session + local admin role |
 | GET | `/v1/api/events` | `X-API-Key` |
 | GET | `/v1/api/districts` | `X-API-Key` |
 | GET | `/v1/api/risk` | `X-API-Key` |
@@ -104,7 +105,24 @@ python -m app.scheduler
 
 ## Authentication model
 
-`Authorization: Bearer <JWT>` is expected for user routes. JWT `sub` must contain the UUID of a row in `user_profiles`. Identity issuance is intentionally kept separate from this API profile so it can use an existing OIDC/auth service or a future auth router.
+Clerk manages sign-up, sign-in, sessions, and session JWT issuance. User routes expect:
+
+```text
+Authorization: Bearer <clerk-session-jwt>
+```
+
+The API validates each token with the configured RS256 public key (`CLERK_JWT_KEY`), or the instance JWKS when only `CLERK_SECRET_KEY` is available. Validation covers the signature, expiration, not-before and issued-at times, API audience, authorized party (`azp`), and active session status.
+
+Clerk's string user ID (`user_...`) is not a database UUID. It is stored as:
+
+```text
+user_profiles.auth_provider = "clerk"
+user_profiles.auth_subject  = Clerk JWT sub claim
+```
+
+The existing local UUID remains the primary key used by subscriptions, payments, reports, and API keys. A valid first request can lazily provision a `viewer` profile through the Clerk Backend API. Existing accounts are not silently linked by email; an administrator must resolve email collisions. Local `is_active`, `disabled_at`, and `role` checks remain authoritative for authorization.
+
+This API does not provide a login endpoint or store user passwords. A Clerk frontend signs in and sends the resulting session token to FastAPI.
 
 API keys have the form:
 
@@ -116,11 +134,13 @@ Only a short prefix and a bcrypt hash of the complete key are stored. Create key
 
 ## Environment
 
-See [`.env.example`](.env.example) for all variables. Important production rules:
+Environment files are intentionally ignored by Git. Maintain a local `.env` from your private template. Important production rules:
 
 - `APP_SECRET_KEY` must be at least 32 random characters.
-- `JWT_SECRET` must be at least 64 random characters.
-- Never use the local development `.env` in production.
+- Configure `CLERK_SECRET_KEY` for automatic user provisioning and `CLERK_AUTHORIZED_PARTIES` with the exact frontend origins.
+- Set `CLERK_JWT_AUDIENCE` only when Clerk session tokens include that `aud` claim; the expected value is `disastermap-api`.
+- `CLERK_JWT_KEY` is an optional static RSA public key for networkless verification. Update it and redeploy when Clerk rotates the key; omit it to use the cached, authenticated JWKS endpoint.
+- Never expose `CLERK_SECRET_KEY` to frontend code or use the local development `.env` in production.
 - Configure `FLUTTERWAVE_WEBHOOK_SECRET`, `EGOSMS_WEBHOOK_TOKEN`, and `GREENAPI_WEBHOOK_TOKEN` before enabling production webhooks.
 - `FAO_GIEWS_BASE_URL` must be a machine-readable JSON or RSS URL; public FAO web pages are not a stable API.
 - Sentry, Neo4j, DeepSeek, Telegram, and messaging integrations are optional at boot.
@@ -165,7 +185,7 @@ The unit/smoke suite does not require live providers. A full migration/PostGIS c
 - Run one scheduler process only.
 - Run one or more Uvicorn workers with `RUN_SCHEDULER_IN_API=false`.
 - Place the API behind TLS and a gateway that rate-limits public verification/report endpoints.
-- Rotate JWT, webhook, and provider secrets through a secret manager.
+- Rotate Clerk, webhook, and provider secrets through a secret manager.
 - Use a least-privilege database role for runtime; only the migration role needs extension privileges.
 - Configure ARQ retry/dead-letter monitoring and provider webhook alerting.
 - Back up PostgreSQL and test point-in-time recovery.

@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 from app.services.flutterwave import FlutterwaveService
-from app.services.risk_score import recalculate_district_risk
+from app.services.risk_score import risk_level
 
 
 def test_billing_period_end_clips_month_end():
@@ -13,8 +13,8 @@ def test_billing_period_end_clips_month_end():
 
 
 def test_risk_levels():
-    assert recalculate_district_risk._level(Decimal("0")) == "low"
-    assert recalculate_district_risk._level(Decimal("25")) == "moderate"
-    assert recalculate_district_risk._level(Decimal("45")) == "elevated"
-    assert recalculate_district_risk._level(Decimal("65")) == "high"
-    assert recalculate_district_risk._level(Decimal("85")) == "critical"
+    assert risk_level(Decimal("0")) == "low"
+    assert risk_level(Decimal("25")) == "moderate"
+    assert risk_level(Decimal("45")) == "elevated"
+    assert risk_level(Decimal("65")) == "high"
+    assert risk_level(Decimal("85")) == "critical"
