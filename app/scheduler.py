@@ -19,6 +19,7 @@ def start_scheduler() -> None:
         return
 
     from app.services.flutterwave import send_renewal_reminders
+    from app.services.ingest.eonet import EONETIngest
     from app.services.ingest.fao_giews import FAOGIEWSIngest
     from app.services.ingest.open_meteo import OpenMeteoIngest
     from app.services.ingest.reliefweb import ReliefWebIngest
@@ -56,6 +57,13 @@ def start_scheduler() -> None:
         FAOGIEWSIngest().run,
         IntervalTrigger(minutes=settings.INGEST_FAO_INTERVAL),
         id="ingest_fao",
+        replace_existing=True,
+        **common,
+    )
+    scheduler.add_job(
+        EONETIngest().run,
+        IntervalTrigger(minutes=settings.INGEST_EONET_INTERVAL),
+        id="ingest_eonet",
         replace_existing=True,
         **common,
     )

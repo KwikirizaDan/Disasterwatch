@@ -89,10 +89,19 @@ class Settings(BaseSettings):
     NASA_EONET_BASE_URL: str = "https://eonet.gsfc.nasa.gov/api/v3"
     EXTERNAL_HTTP_TIMEOUT_SECONDS: int = Field(default=30, ge=5)
 
+    # NASA EONET is a global feed with no country filter, so records are clipped
+    # to a Uganda bounding box (WGS84) before ingestion.
+    EONET_LOOKBACK_DAYS: int = Field(default=7, ge=1, le=120)
+    EONET_UGANDA_MIN_LAT: float = Field(default=-1.6, ge=-90, le=90)
+    EONET_UGANDA_MAX_LAT: float = Field(default=4.3, ge=-90, le=90)
+    EONET_UGANDA_MIN_LON: float = Field(default=29.4, ge=-180, le=180)
+    EONET_UGANDA_MAX_LON: float = Field(default=35.2, ge=-180, le=180)
+
     INGEST_OPEN_METEO_INTERVAL: int = Field(default=60, ge=1)
     INGEST_RELIEFWEB_INTERVAL: int = Field(default=60, ge=1)
     INGEST_WHO_INTERVAL: int = Field(default=120, ge=1)
     INGEST_FAO_INTERVAL: int = Field(default=360, ge=1)
+    INGEST_EONET_INTERVAL: int = Field(default=60, ge=1)
     DAILY_DIGEST_HOUR_UTC: int = Field(default=3, ge=0, le=23)
     RENEWAL_REMINDER_DAYS_BEFORE: int = Field(default=3, ge=0, le=90)
 
