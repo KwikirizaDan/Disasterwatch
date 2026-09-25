@@ -66,11 +66,6 @@ class Settings(BaseSettings):
     AT_BASE_URL: str = "https://api.africastalking.com/version1"
     USSD_SESSION_TTL_SECONDS: int = Field(default=900, ge=60)
 
-    TWILIO_ACCOUNT_SID: str = ""
-    TWILIO_AUTH_TOKEN: str = ""
-    TWILIO_PHONE_NUMBER: str = ""
-    TWILIO_BASE_URL: str = "https://api.twilio.com/2010-04-01"
-
     FLUTTERWAVE_SECRET_KEY: str = ""
     FLUTTERWAVE_PUBLIC_KEY: str = ""
     FLUTTERWAVE_WEBHOOK_SECRET: str = ""

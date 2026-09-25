@@ -123,7 +123,7 @@ See [`.env.example`](.env.example) for all variables. Important production rules
 - Never use the local development `.env` in production.
 - Configure `FLUTTERWAVE_WEBHOOK_SECRET`, `EGOSMS_WEBHOOK_TOKEN`, and `GREENAPI_WEBHOOK_TOKEN` before enabling production webhooks.
 - `FAO_GIEWS_BASE_URL` must be a machine-readable JSON or RSS URL; public FAO web pages are not a stable API.
-- Sentry, Neo4j, DeepSeek, Twilio, Telegram, and messaging integrations are optional at boot.
+- Sentry, Neo4j, DeepSeek, Telegram, and messaging integrations are optional at boot.
 
 ## Database workflow
 
