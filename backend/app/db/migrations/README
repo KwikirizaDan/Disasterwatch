@@ -1,0 +1,11 @@
+Alembic migrations for DisasterMap.
+
+Run from the repository root:
+
+```powershell
+alembic upgrade head
+alembic downgrade -1
+alembic revision --autogenerate -m "describe change"
+```
+
+`env.py` is asynchronous and imports `app.models` so SQLAlchemy metadata includes every domain model. The initial revision enables PostGIS and pgvector, creates the schema, and seeds the baseline event categories.

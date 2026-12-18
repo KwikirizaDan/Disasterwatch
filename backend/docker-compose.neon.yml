@@ -1,0 +1,121 @@
+# Neon + EgoSMS only ("vital APIs") stack.
+#
+# Run with:
+#   docker compose -f docker-compose.neon.yml up -d
+#
+# Differences from docker-compose.yml:
+#   - No local Postgres. Neon (serverless Postgres) replaces it.
+#   - No scheduler by default. The scheduler registers ALL 7 jobs
+#     unconditionally with no credential gating, so it would poll
+#     Open-Meteo / ReliefWeb / WHO / FAO on every interval. Start it
+#     only when you want ingestion:
+#         docker compose -f docker-compose.neon.yml --profile scheduler up -d
+#   - Small connection pools. Neon caps concurrent connections per
+#     project; the defaults (10 + 20 overflow per process x 3 processes)
+#     would open up to 90 connections and get rejected.
+#
+# Before the first run, set these in .env (do NOT commit that file):
+#   DATABASE_URL              Neon connection string
+#   EGOSMS_USERNAME           from your EgoSMS dashboard
+#   EGOSMS_PASSWORD           "
+#   EGOSMS_SENDER_ID          "
+#   EGOSMS_WEBHOOK_TOKEN      any random string you choose
+#
+# On Neon, enable the postgis and vector extensions FIRST, or the
+# `migrate` service fails on `CREATE EXTENSION`.
+
+name: disastermap-neon
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/var/lib/redis/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # One-shot. Applies Alembic migrations against Neon, then exits.
+  # Uses the DIRECT Neon host, not the -pooler host: PgBouncer in
+  # transaction mode breaks schema migrations.
+  migrate:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+    command: alembic upgrade head
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_POOL_SIZE: "2"
+      DATABASE_MAX_OVERFLOW: "3"
+      RUN_SCHEDULER_IN_API: "false"
+    ports:
+      - "8000:8000"
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - venv:/home/appuser/.local
+
+  # ARQ worker: this is what actually delivers EgoSMS messages.
+  # SMS delivery does not happen without this process running.
+  worker:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_POOL_SIZE: "2"
+      DATABASE_MAX_OVERFLOW: "3"
+    command: python -m arq app.workers.settings.WorkerSettings
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - venv:/home/appuser/.local
+
+  # Opt-in. `--profile scheduler`. Runs ingestion + risk recalc + digests.
+  scheduler:
+    build: .
+    profiles: ["scheduler"]
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      DATABASE_POOL_SIZE: "1"
+      DATABASE_MAX_OVERFLOW: "1"
+    command: python -m app.scheduler
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - venv:/home/appuser/.local
+
+volumes:
+  redisdata:
+  venv:
