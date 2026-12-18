@@ -5,18 +5,17 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Security, status
-from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import APIKeyHeader
 from sqlalchemy.ext.asyncio import AsyncSession
+from supertokens_python.recipe.session import SessionContainer
+from supertokens_python.recipe.session.framework.fastapi import verify_session
 
-from app.auth.clerk import (
-    ClerkAccountError,
-    ClerkAuthenticationError,
-    ClerkConfigurationError,
-    ClerkIdentity,
-    ClerkProfileConflictError,
-    ClerkServiceError,
-    get_or_create_clerk_profile,
-    verify_clerk_session_token,
+from app.auth.supertokens import (
+    SessionIdentity,
+    SuperTokensAccountError,
+    SuperTokensProfileConflictError,
+    SuperTokensServiceError,
+    get_or_create_profile,
 )
 from app.db.engine import AsyncSessionLocal
 from app.models.api_key import APIKey
@@ -36,7 +35,6 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
-bearer_scheme = HTTPBearer(auto_error=False)
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 DbSession = Annotated[AsyncSession, Depends(get_db)]
@@ -45,56 +43,40 @@ DbSession = Annotated[AsyncSession, Depends(get_db)]
 @dataclass(frozen=True, slots=True)
 class AuthenticatedPrincipal:
     user: UserProfile
-    clerk_identity: ClerkIdentity
+    identity: SessionIdentity
 
 
-async def get_clerk_principal(
-    credentials: Annotated[
-        HTTPAuthorizationCredentials | None,
-        Security(bearer_scheme),
-    ],
+async def get_session_principal(
+    session: Annotated[SessionContainer, Depends(verify_session())],
     db: DbSession,
 ) -> AuthenticatedPrincipal:
-    unauthorized = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Invalid or missing Clerk session token",
-        headers={"WWW-Authenticate": "Bearer"},
+    """Resolve the SuperTokens session to an active local user profile.
+
+    ``verify_session`` raises SuperTokens errors for a missing, expired or
+    invalid session; the SuperTokens middleware turns them into 401 responses
+    (``try refresh token`` for an expired access token).
+    """
+    identity = SessionIdentity(
+        user_id=session.get_user_id(),
+        session_handle=session.get_handle(),
     )
-    if not credentials:
-        raise unauthorized
-
     try:
-        identity = await verify_clerk_session_token(credentials.credentials)
-    except ClerkAuthenticationError as exc:
-        raise unauthorized from exc
-    except (ClerkConfigurationError, ClerkServiceError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Clerk authentication is temporarily unavailable",
-        ) from exc
-
-    try:
-        user = await get_or_create_clerk_profile(db, identity)
-    except ClerkAccountError as exc:
+        user = await get_or_create_profile(db, identity)
+    except (SuperTokensAccountError, SuperTokensProfileConflictError) as exc:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=str(exc),
         ) from exc
-    except ClerkProfileConflictError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=str(exc),
-        ) from exc
-    except (ClerkConfigurationError, ClerkServiceError) as exc:
+    except SuperTokensServiceError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Clerk user provisioning is temporarily unavailable",
+            detail="User provisioning is temporarily unavailable",
         ) from exc
 
-    return AuthenticatedPrincipal(user=user, clerk_identity=identity)
+    return AuthenticatedPrincipal(user=user, identity=identity)
 
 
-CurrentPrincipal = Annotated[AuthenticatedPrincipal, Depends(get_clerk_principal)]
+CurrentPrincipal = Annotated[AuthenticatedPrincipal, Depends(get_session_principal)]
 
 
 async def get_current_user(principal: CurrentPrincipal) -> UserProfile:

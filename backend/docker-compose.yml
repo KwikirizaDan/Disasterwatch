@@ -1,18 +1,35 @@
-name: disastermap
+name: action-for-disaster
+
+x-backend-image: &backend-image
+  image: action-for-disaster-api:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+# PostgreSQL runs on the host (local install). Containers reach it through
+# host.docker.internal. Set DATABASE_URL / SUPERTOKENS_DATABASE_URI in the
+# root or backend .env to your local credentials. The Docker database below
+# is optional: `docker compose --profile docker-db up`.
+x-database-url: &database-url ${DATABASE_URL:-postgresql+asyncpg://disastermap:disastermap_dev_password@host.docker.internal:5432/disastermap}
 
 services:
   db:
+    image: action-for-disaster-db:local
+    profiles: [docker-db]
     build:
       context: .
       dockerfile: Dockerfile.db
     environment:
       POSTGRES_DB: disastermap
       POSTGRES_USER: disastermap
-      POSTGRES_PASSWORD: disastermap_dev_password
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-disastermap_dev_password}
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      - ./docker/db-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U disastermap -d disastermap"]
       interval: 5s
@@ -32,24 +49,54 @@ services:
       timeout: 3s
       retries: 10
 
-  migrate:
-    build: .
-    env_file: .env
+  # Self-hosted SuperTokens core: stores users and sessions in the
+  # `supertokens` database. The API reaches it at http://supertokens:3567.
+  supertokens:
+    image: supertokens/supertokens-postgresql:12.5.0
     environment:
-      DATABASE_URL: postgresql+asyncpg://disastermap:disastermap_dev_password@db:5432/disastermap
+      POSTGRESQL_CONNECTION_URI: ${SUPERTOKENS_DATABASE_URI:-postgresql://disastermap:disastermap_dev_password@host.docker.internal:5432/supertokens}
+      API_KEYS: ${SUPERTOKENS_API_KEY:-local-dev-supertokens-api-key-change-me}
+      # Phone login codes: valid 5 minutes, 5 wrong attempts invalidate the code (docs/AUTH.md section 3).
+      PASSWORDLESS_CODE_LIFETIME: 300000
+      PASSWORDLESS_MAX_CODE_INPUT_ATTEMPTS: 5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "3567:3567"
+    restart: unless-stopped
+
+  neo4j:
+    image: neo4j:5-community
+    profiles: [graph]
+    environment:
+      NEO4J_AUTH: ${NEO4J_AUTH:-neo4j/local-dev-password-change-me}
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4jdata:/data
+
+  migrate:
+    <<: *backend-image
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379/0
     command: alembic upgrade head
-    depends_on:
-      db:
-        condition: service_healthy
     restart: "no"
 
   api:
-    build: .
-    env_file: .env
+    <<: *backend-image
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://disastermap:disastermap_dev_password@db:5432/disastermap
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379/0
+      SUPERTOKENS_CONNECTION_URI: http://supertokens:3567
+      SUPERTOKENS_API_KEY: ${SUPERTOKENS_API_KEY:-local-dev-supertokens-api-key-change-me}
     ports:
       - "8000:8000"
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -58,15 +105,19 @@ services:
         condition: service_completed_successfully
       redis:
         condition: service_healthy
+      supertokens:
+        condition: service_started
     volumes:
       - .:/app
-      - venv:/home/appuser/.local
+    restart: unless-stopped
 
   worker:
-    build: .
-    env_file: .env
+    <<: *backend-image
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://disastermap:disastermap_dev_password@db:5432/disastermap
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379/0
     command: python -m arq app.workers.settings.WorkerSettings
     depends_on:
@@ -76,13 +127,15 @@ services:
         condition: service_healthy
     volumes:
       - .:/app
-      - venv:/home/appuser/.local
+    restart: unless-stopped
 
   scheduler:
-    build: .
-    env_file: .env
+    <<: *backend-image
+    env_file:
+      - path: .env
+        required: false
     environment:
-      DATABASE_URL: postgresql+asyncpg://disastermap:disastermap_dev_password@db:5432/disastermap
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379/0
     command: python -m app.scheduler
     depends_on:
@@ -92,9 +145,9 @@ services:
         condition: service_healthy
     volumes:
       - .:/app
-      - venv:/home/appuser/.local
+    restart: unless-stopped
 
 volumes:
   pgdata:
   redisdata:
-  venv:
+  neo4jdata:

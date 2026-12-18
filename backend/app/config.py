@@ -3,8 +3,6 @@
 from functools import lru_cache
 from urllib.parse import urlparse
 
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -45,15 +43,25 @@ class Settings(BaseSettings):
     NEO4J_USERNAME: str = "neo4j"
     NEO4J_PASSWORD: str = ""
 
-    CLERK_SECRET_KEY: str = ""
-    CLERK_JWT_KEY: str = ""
-    CLERK_JWT_AUDIENCE: str = "disastermap-api"
-    CLERK_AUTHORIZED_PARTIES: str = ""
-    CLERK_API_BASE_URL: str = "https://api.clerk.com/v1"
-    CLERK_AUTO_PROVISION_USERS: bool = True
-    CLERK_CLOCK_SKEW_SECONDS: int = Field(default=5, ge=0, le=60)
-    CLERK_HTTP_TIMEOUT_SECONDS: int = Field(default=10, ge=1, le=60)
-    CLERK_JWKS_CACHE_SECONDS: int = Field(default=300, ge=30, le=3600)
+    # SuperTokens core (self-hosted in Compose, or a managed connection URI).
+    SUPERTOKENS_CONNECTION_URI: str = "http://localhost:3567"
+    SUPERTOKENS_API_KEY: str = ""
+    SUPERTOKENS_APP_NAME: str = "Action For Disaster"
+    SUPERTOKENS_API_DOMAIN: str = "http://localhost:8000"
+    SUPERTOKENS_WEBSITE_DOMAIN: str = "http://localhost:3000"
+    SUPERTOKENS_API_BASE_PATH: str = "/auth"
+    SUPERTOKENS_WEBSITE_BASE_PATH: str = "/auth"
+    SUPERTOKENS_COOKIE_DOMAIN: str = ""
+    SUPERTOKENS_ALLOW_SIGN_UP: bool = True
+    SUPERTOKENS_AUTO_PROVISION_USERS: bool = True
+    # Phone one-time-code login (passwordless recipe) for public users.
+    SUPERTOKENS_PHONE_LOGIN_ENABLED: bool = True
+    # Development only, when no SMS provider is configured: every code is this value.
+    SUPERTOKENS_DEV_FIXED_OTP: str = ""
+    OTP_ALLOWED_COUNTRY_CODES: str = "+256"
+    OTP_PER_PHONE_PER_HOUR: int = Field(default=3, ge=1)
+    OTP_PER_IP_PER_HOUR: int = Field(default=10, ge=1)
+    OTP_DAILY_LIMIT: int = Field(default=500, ge=1)
 
     EGOSMS_USERNAME: str = ""
     EGOSMS_PASSWORD: str = ""
@@ -117,20 +125,6 @@ class Settings(BaseSettings):
             raise ValueError("APP_ENV must be development, test, or production")
         return value
 
-    @field_validator("CLERK_JWT_KEY")
-    @classmethod
-    def normalize_clerk_jwt_key(cls, value: str) -> str:
-        normalized = value.replace("\\n", "\n").strip()
-        if not normalized:
-            return normalized
-        try:
-            public_key = serialization.load_pem_public_key(normalized.encode())
-        except (TypeError, ValueError) as exc:
-            raise ValueError("CLERK_JWT_KEY must be a valid PEM public key") from exc
-        if not isinstance(public_key, RSAPublicKey):
-            raise ValueError("CLERK_JWT_KEY must contain an RSA public key")
-        return normalized
-
     @field_validator(
         "INGEST_OPEN_METEO_INTERVAL",
         "INGEST_RELIEFWEB_INTERVAL",
@@ -148,14 +142,6 @@ class Settings(BaseSettings):
         return [origin.strip() for origin in self.ALLOWED_ORIGINS.split(",") if origin.strip()]
 
     @property
-    def clerk_authorized_parties(self) -> list[str]:
-        return [
-            origin.strip()
-            for origin in self.CLERK_AUTHORIZED_PARTIES.split(",")
-            if origin.strip()
-        ]
-
-    @property
     def is_production(self) -> bool:
         return self.APP_ENV == "production"
 
@@ -169,19 +155,13 @@ class Settings(BaseSettings):
             )
             if weak_app_secret:
                 raise ValueError("production requires a strong APP_SECRET_KEY value")
-            clerk_api = urlparse(self.CLERK_API_BASE_URL)
-            if clerk_api.scheme != "https" or clerk_api.hostname != "api.clerk.com":
-                raise ValueError("production requires the official Clerk HTTPS API base URL")
-            if not self.CLERK_JWT_KEY and not self.CLERK_SECRET_KEY:
-                raise ValueError("production requires CLERK_JWT_KEY or CLERK_SECRET_KEY")
-            if not self.CLERK_JWT_AUDIENCE:
-                raise ValueError("production requires CLERK_JWT_AUDIENCE")
-            if not self.clerk_authorized_parties:
-                raise ValueError("production requires CLERK_AUTHORIZED_PARTIES")
-            if self.CLERK_AUTO_PROVISION_USERS and not self.CLERK_SECRET_KEY:
-                raise ValueError(
-                    "automatic Clerk user provisioning requires CLERK_SECRET_KEY"
-                )
+            if not self.SUPERTOKENS_API_KEY:
+                raise ValueError("production requires SUPERTOKENS_API_KEY")
+            if self.SUPERTOKENS_DEV_FIXED_OTP:
+                raise ValueError("SUPERTOKENS_DEV_FIXED_OTP must be empty in production")
+            for name in ("SUPERTOKENS_API_DOMAIN", "SUPERTOKENS_WEBSITE_DOMAIN"):
+                if urlparse(getattr(self, name)).scheme != "https":
+                    raise ValueError(f"production requires an HTTPS {name}")
         return self
 
 

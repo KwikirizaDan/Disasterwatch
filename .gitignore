@@ -1,0 +1,37 @@
+# ---------------------------------------------------------------
+# Secrets: never commit real environment files.
+# Each app keeps a committed `.env.example` template instead.
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+
+# Dependencies / build output (also covered by each app's own .gitignore)
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Tooling / local artifacts
+.playwright-mcp/
+.claude/settings.local.json
+.vercel/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

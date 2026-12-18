@@ -1,6 +1,6 @@
 """Pydantic v2 request and response contracts."""
 
-from app.schemas.auth import AuthUserOut, ClerkIdentityOut, UserProfileOut
+from app.schemas.auth import AuthUserOut, SessionIdentityOut, UserProfileOut
 from app.schemas.disaster_event import (
     DisasterEventBrief,
     DisasterEventList,
@@ -27,7 +27,7 @@ from app.schemas.subscription import SubscriptionOut, SubscriptionUpsert
 
 __all__ = [
     "AuthUserOut",
-    "ClerkIdentityOut",
+    "SessionIdentityOut",
     "DisasterEventBrief",
     "DisasterEventList",
     "DisasterEventOut",

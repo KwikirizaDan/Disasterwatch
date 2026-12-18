@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherSwim — Environmental Telemetry Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1CA64D',
+        'brand-mint': '#43C265',
+        'cyan-humidity': '#0EA5E9',
+        'orange-temp': '#F97316',
+        'amber-warning': '#EAB308',
+        'coral-high': '#EF4444',
+        'dark-card': '#141816',
+        'on-dark-card': '#FFFFFF',
+        'dark-card-muted': '#9CA3AF',
+        'light-primary': '#006B2C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00873A',
+        'light-on-primary-container': '#F7FFF2',
+        'light-secondary': '#3B6842',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BAECBC',
+        'light-on-secondary-container': '#406C46',
+        'light-tertiary': '#A72D51',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4FCF0',
+        'light-on-background': '#171D16',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#D5DCD1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF6EA',
+        'light-surface-container': '#E9F0E5',
+        'light-surface-container-high': '#E3EADF',
+        'light-surface-container-highest': '#DDE5D9',
+        'light-on-surface': '#171D16',
+        'light-surface-variant': '#D9E6D5',
+        'light-on-surface-variant': '#3E4A3D',
+        'light-outline': '#6E7B6C',
+        'light-outline-variant': '#BDCABA',
+        'light-inverse-surface': '#171D16',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#62DF7D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="relative min-h-[1024px] w-full overflow-hidden flex flex-col justify-between bg-light-surface-container-low" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Full-Bleed Singapore Map & CO2 Heatmap Canvas -->
+    <div id="map-canvas" class="absolute inset-0 z-0 pointer-events-none select-none overflow-hidden">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+        <defs>
+          <radialGradient id="heat-outer" cx="50%" cy="44%" r="42%">
+            <stop offset="0%" stop-color="#86EFAC" stop-opacity="0.35"></stop>
+            <stop offset="65%" stop-color="#BBF7D0" stop-opacity="0.22"></stop>
+            <stop offset="100%" stop-color="#DCFCE7" stop-opacity="0"></stop>
+          </radialGradient>
+          <radialGradient id="heat-mid" cx="50%" cy="44%" r="28%">
+            <stop offset="0%" stop-color="#FACC15" stop-opacity="0.45"></stop>
+            <stop offset="70%" stop-color="#BEF264" stop-opacity="0.28"></stop>
+            <stop offset="100%" stop-color="#86EFAC" stop-opacity="0"></stop>
+          </radialGradient>
+          <radialGradient id="heat-core" cx="51%" cy="43%" r="16%">
+            <stop offset="0%" stop-color="#EF4444" stop-opacity="0.52"></stop>
+            <stop offset="55%" stop-color="#F97316" stop-opacity="0.42"></stop>
+            <stop offset="100%" stop-color="#FACC15" stop-opacity="0"></stop>
+          </radialGradient>
+          <linearGradient id="water-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#D6E6F2"></stop>
+            <stop offset="100%" stop-color="#E4EFF7"></stop>
+          </linearGradient>
+        </defs>
+
+        <!-- Surrounding Straits / Water -->
+        <rect width="1440" height="900" fill="url(#water-grad)"></rect>
+
+        <!-- Johor Mainland (North) -->
+        <path d="M0,0 L1440,0 L1440,120 C1280,145 1080,105 920,90 C780,78 650,95 510,125 C340,160 160,115 0,140 Z" fill="#F1F5F2"></path>
+
+        <!-- Singapore Island Landmass -->
+        <path d="M120,380 C110,320 155,250 230,220 C310,190 385,155 480,145 C570,135 660,110 770,120 C875,130 960,180 1070,220 C1190,260 1320,255 1385,310 C1420,340 1400,420 1340,465 C1270,515 1170,520 1085,555 C970,600 840,635 720,645 C590,655 470,625 360,575 C255,525 135,455 120,380 Z" fill="#F7FAF8" stroke="#E2EAE5" stroke-width="2"></path>
+
+        <!-- Urban Road Network & Expressways -->
+        <g stroke="#E3EBE6" stroke-width="1.5" fill="none">
+          <path d="M180,360 Q450,310 720,390 T1320,340"></path>
+          <path d="M240,260 Q520,280 760,240 T1240,290"></path>
+          <path d="M300,480 Q600,430 880,470 T1290,410"></path>
+          <path d="M480,150 Q530,360 490,610"></path>
+          <path d="M680,125 Q710,360 695,640"></path>
+          <path d="M890,150 Q860,380 910,590"></path>
+          <path d="M1080,225 Q1050,390 1095,545"></path>
+          <path d="M350,210 L420,490"></path>
+          <path d="M580,180 L610,520"></path>
+          <path d="M780,160 L820,560"></path>
+        </g>
+
+        <!-- Major Arterials -->
+        <g stroke="#D5E2DA" stroke-width="2.5" fill="none">
+          <path d="M140,395 C340,375 560,390 730,365 C910,340 1120,365 1350,355"></path>
+          <path d="M690,130 C705,250 715,340 720,435 C725,520 700,585 685,640"></path>
+          <path d="M460,180 C550,250 640,330 725,390 C840,465 960,510 1120,520"></path>
+        </g>
+
+        <!-- Parks & Reserves -->
+        <path d="M520,255 C550,235 615,245 630,285 C645,320 605,360 560,350 C520,340 495,280 520,255 Z" fill="#E6F3E9"></path>
+        <path d="M260,295 C295,280 340,305 330,340 C320,375 275,375 250,345 C235,325 240,305 260,295 Z" fill="#E6F3E9"></path>
+
+        <!-- CO2 / Air Quality Heatmap Contours -->
+        <g id="heatmap-contours">
+          <path d="M285,375 C260,295 360,230 465,245 C520,252 540,185 635,145 C740,100 885,135 950,225 C1015,315 1135,335 1130,430 C1125,515 1005,535 900,565 C790,595 660,625 560,565 C470,510 315,465 285,375 Z" fill="#86EFAC" fill-opacity="0.28" stroke="#4ADE80" stroke-opacity="0.35" stroke-width="1.5"></path>
+          <path d="M460,355 C450,275 535,195 660,180 C775,165 885,225 910,320 C935,410 885,525 770,565 C655,605 535,555 490,465 C465,415 465,390 460,355 Z" fill="#BEF264" fill-opacity="0.32" stroke="#A3E635" stroke-opacity="0.4" stroke-width="1.5"></path>
+          <path d="M535,370 C530,295 605,225 705,220 C800,215 880,285 880,375 C880,460 805,540 705,545 C605,550 540,465 535,370 Z" fill="#FACC15" fill-opacity="0.34" stroke="#EAB308" stroke-opacity="0.35" stroke-width="1.5"></path>
+          <path d="M605,365 C610,305 665,255 735,258 C805,262 855,318 848,385 C840,455 785,505 715,502 C645,498 600,435 605,365 Z" fill="#FB923C" fill-opacity="0.38" stroke="#F97316" stroke-opacity="0.35" stroke-width="1.5"></path>
+          <ellipse cx="735" cy="365" rx="85" ry="72" fill="url(#heat-core)"></ellipse>
+        </g>
+
+        <!-- District Labels -->
+        <g fill="#5C6B61" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600" letter-spacing="0.8">
+          <text x="535" y="135">WOODLANDS</text>
+          <text x="765" y="150">YISHUN</text>
+          <text x="1085" y="275">PUNGGOL</text>
+          <text x="1010" y="325">SENGKANG</text>
+          <text x="1195" y="365">HOUGANG</text>
+          <text x="330" y="330">CHOA CHU KANG</text>
+          <text x="505" y="370">BUKIT PANJANG</text>
+          <text x="780" y="385">ANG MO KIO</text>
+          <text x="905" y="425">SERANGOON</text>
+          <text x="1095" y="465">PAYA LEBAR</text>
+          <text x="1210" y="510">TAMPINES</text>
+          <text x="1355" y="545">CHANGI</text>
+          <text x="355" y="465">BUKIT BATOK</text>
+          <text x="915" y="535">TOA PAYOH</text>
+        </g>
+
+        <!-- Country Label -->
+        <text x="645" y="485" fill="#7D8070" font-family="Mulish, sans-serif" font-size="24" font-weight="700" letter-spacing="0.5">Singapore</text>
+      </svg>
+
+      <!-- Center Map Location Pin -->
+      <div class="absolute left-1/2 top-[41%] -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-light-surface shadow-xl flex items-center justify-center border border-light-outline-variant/40">
+        <span class="material-symbols-outlined text-headline-md text-brand-green" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">location_on</span>
+      </div>
+
+      <!-- Floating Circular Telemetry Badges on Map -->
+      <!-- Rainfall (Top Left) -->
+      <div class="absolute left-[25%] top-[18%] w-28 h-28 rounded-full bg-light-surface/85 backdrop-blur-md shadow-lg border border-light-surface/90 flex flex-col items-center justify-center text-center p-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-brand-green mb-1" aria-hidden="true">rainy</span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tabular-nums leading-none">0 <span class="font-body text-body-sm font-normal">mm</span></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-1">RAINFALL</span>
+      </div>
+
+      <!-- Humidity (Top Right) -->
+      <div class="absolute left-[57%] top-[16%] w-32 h-32 rounded-full bg-light-surface/85 backdrop-blur-md shadow-lg border border-light-surface/90 flex flex-col items-center justify-center text-center p-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-cyan-humidity mb-1" aria-hidden="true">water_drop</span>
+        <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums leading-none">84 <span class="font-body text-body-sm font-normal">%</span></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-1">HUMIDITY</span>
+      </div>
+
+      <!-- Temperature (Mid Left) -->
+      <div class="absolute left-[36%] top-[34%] w-32 h-32 rounded-full bg-light-surface/85 backdrop-blur-md shadow-lg border border-light-surface/90 flex flex-col items-center justify-center text-center p-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-orange-temp mb-1" aria-hidden="true">thermostat</span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tabular-nums leading-none">23 <span class="font-body text-body-sm font-normal">°C</span></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-1">TEMPERATURE</span>
+      </div>
+
+      <!-- PM2.5 / Air (Mid Right) -->
+      <div class="absolute left-[66%] top-[34%] w-28 h-28 rounded-full bg-light-surface/85 backdrop-blur-md shadow-lg border border-light-surface/90 flex flex-col items-center justify-center text-center p-gutter-sm">
+        <span class="material-symbols-outlined text-title-md text-brand-green mb-1" aria-hidden="true">air</span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface tabular-nums leading-none">5 <span class="font-body text-body-sm font-normal">idx</span></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant mt-1">PM2.5/AIR</span>
+      </div>
+    </div>
+
+    <!-- Top Floating Header -->
+    <header class="relative z-20 flex flex-wrap items-center justify-between gap-gutter-md px-gutter-lg pt-gutter-md">
+      <!-- Brand Wordmark -->
+      <div class="flex items-center gap-gutter-lg">
+        <a href="#dashboard" class="flex items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md px-gutter-xs py-gutter-xs">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tracking-tight">Weather<span class="text-light-primary">Swim</span></span>
+        </a>
+
+        <!-- Primary Pill Navigation (from Component Kit: tabs-horizontal) -->
+        <nav aria-label="Primary">
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Primary navigation" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface/90 backdrop-blur-md p-gutter-xs shadow-sm border border-light-outline-variant/40">
+              <button role="tab" id="nav-dashboard" aria-selected="true" tabindex="0" class="nav-tab rounded-full bg-light-inverse-surface text-light-inverse-on-surface px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+              </button>
+              <button role="tab" id="nav-disputed" aria-selected="false" tabindex="-1" class="nav-tab rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Disputed Items</span>
+              </button>
+              <button role="tab" id="nav-action" aria-selected="false" tabindex="-1" class="nav-tab rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Action Plan</span>
+              </button>
+              <button role="tab" id="nav-documents" aria-selected="false" tabindex="-1" class="nav-tab rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Documents</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Right Utility Cluster -->
+      <div class="flex items-center gap-gutter-sm">
+        <!-- Searchbar (from Component Kit: searchbar-standard) -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface/90 backdrop-blur-md px-gutter-md py-gutter-sm border border-light-outline-variant/50 shadow-sm w-60">
+          <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant" aria-hidden="true">search</span>
+          <input id="search-input-01" type="search" aria-label="Search districts or sensors" placeholder="Search..." class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          <button type="submit" aria-label="Filter results" class="inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">filter_alt</span>
+          </button>
+        </form>
+
+        <!-- Notification Button (from Component Kit: button-icon) -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface/90 backdrop-blur-md text-light-on-surface border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </button>
+
+        <!-- Settings Button (from Component Kit: button-icon) -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface/90 backdrop-blur-md text-light-on-surface border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </button>
+
+        <!-- Agency Profile Pill -->
+        <button type="button" aria-label="Cansaas Agency account menu" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface/90 backdrop-blur-md pl-1.5 pr-gutter-md py-1.5 border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-8 h-8 rounded-full bg-light-primary flex items-center justify-center text-light-on-primary shrink-0">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">asterisk</span>
+          </span>
+          <span class="flex flex-col items-start text-left">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface leading-tight">Cansaas Agency</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant leading-tight">cansaas.weather.com</span>
+          </span>
+          <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant ml-1" aria-hidden="true">keyboard_arrow_down</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle Map Overlay Controls (Legend & Right-Side Zoom Stack) -->
+    <div class="relative z-10 flex-1 flex items-end justify-between px-gutter-lg pb-gutter-md pointer-events-none">
+      <!-- CO2 Concentration Legend (Bottom Left) -->
+      <div class="pointer-events-auto flex flex-col gap-gutter-xs bg-light-surface/75 backdrop-blur-md rounded-lg px-gutter-md py-gutter-sm border border-light-outline-variant/30 shadow-sm">
+        <div class="flex items-center justify-between gap-gutter-xl">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Low</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-error">High</span>
+        </div>
+        <div class="w-40 h-2 rounded-full" style="background: linear-gradient(90deg, #1CA64D 0%, #EAB308 50%, #EF4444 100%);"></div>
+        <div class="flex items-center gap-1 mt-0.5">
+          <span class="material-symbols-outlined text-body-sm text-light-on-surface-variant" aria-hidden="true">info</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">CO₂ concentration</span>
+        </div>
+      </div>
+
+      <!-- Map Controls Stack (Right Edge) -->
+      <div class="pointer-events-auto flex flex-col items-center gap-1 rounded-full bg-light-surface/90 backdrop-blur-md p-1.5 shadow-md border border-light-outline-variant/40">
+        <button id="btn-layers" type="button" aria-label="Toggle heatmap layer" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">layers</span>
+        </button>
+        <button id="btn-measure" type="button" aria-label="Measure distance" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">straighten</span>
+        </button>
+        <div class="w-5 h-px bg-light-outline-variant/50 my-0.5"></div>
+        <button id="btn-zoom-in" type="button" aria-label="Zoom in" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">add</span>
+        </button>
+        <button id="btn-zoom-out" type="button" aria-label="Zoom out" class="w-8 h-8 rounded-full flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">remove</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Analytics Dock (3-Card Row) -->
+    <main class="relative z-20 px-gutter-lg pb-gutter-lg">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-stretch">
+
+        <!-- Card 1: Pollution Trend Analysis -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 rounded-xl bg-light-surface text-light-on-surface p-gutter-lg shadow-xl border border-light-outline-variant/30 flex flex-col justify-between gap-gutter-md">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Pollution Trend Analysis</h2>
+
+            <!-- Timeframe Segmented Tabs -->
+            <div role="tablist" aria-label="Pollution timeframe" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface-container-low p-1">
+              <button role="tab" aria-selected="true" data-timeframe="realtime" class="timeframe-tab rounded-full bg-light-surface text-light-on-surface shadow-sm px-gutter-sm py-1 transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">REAL TIME</span>
+              </button>
+              <button role="tab" aria-selected="false" data-timeframe="weekly" class="timeframe-tab rounded-full text-light-on-surface-variant px-gutter-sm py-1 hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">WEEKLY</span>
+              </button>
+              <button role="tab" aria-selected="false" data-timeframe="monthly" class="timeframe-tab rounded-full text-light-on-surface-variant px-gutter-sm py-1 hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">MONTHLY</span>
+              </button>
+              <button role="tab" aria-selected="false" data-timeframe="yearly" class="timeframe-tab rounded-full text-light-on-surface-variant px-gutter-sm py-1 hover:text-light-on-surface transition-colors duration-state-change">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">YEARLY</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Pollution Wave Chart + Floating Tooltip -->
+          <div class="relative w-full h-44">
+            <svg viewBox="0 0 520 155" class="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="pollution-stroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#1CA64D"></stop>
+                  <stop offset="60%" stop-color="#84CC16"></stop>
+                  <stop offset="100%" stop-color="#EAB308"></stop>
+                </linearGradient>
+                <linearGradient id="pollution-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#84CC16" stop-opacity="0.22"></stop>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
+                </linearGradient>
+                <linearGradient id="forecast-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#EF4444" stop-opacity="0.14"></stop>
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+
+              <!-- Baseline Grid -->
+              <line x1="16" y1="130" x2="504" y2="130" stroke="#E9F0E5" stroke-width="1"></line>
+
+              <!-- Historical Area & Curve (06:00 -> 14:00) -->
+              <path id="pollution-area" d="M16,96 C38,42 62,40 82,78 C102,112 122,56 146,72 C170,88 188,108 212,68 C236,28 256,95 278,84 C298,74 306,86 318,98 L318,130 L16,130 Z" fill="url(#pollution-fill)"></path>
+              <path id="pollution-line" d="M16,96 C38,42 62,40 82,78 C102,112 122,56 146,72 C170,88 188,108 212,68 C236,28 256,95 278,84 C298,74 306,86 318,98" fill="none" stroke="url(#pollution-stroke)" stroke-width="2.5" stroke-linecap="round"></path>
+
+              <!-- Forecast Dashed Curve (14:00 -> 20:00) -->
+              <path d="M318,98 C338,62 355,45 385,68 C415,92 430,82 456,105 C478,124 492,118 504,126 L504,130 L318,130 Z" fill="url(#forecast-fill)"></path>
+              <path d="M318,98 C338,62 355,45 385,68 C415,92 430,82 456,105 C478,124 492,118 504,126" fill="none" stroke="#EF4444" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"></path>
+
+              <!-- Active 14:00 Indicator -->
+              <line x1="318" y1="16" x2="318" y2="130" stroke="#EAB308" stroke-width="2"></line>
+              <circle cx="318" cy="98" r="7" fill="#EAB308" fill-opacity="0.25"></circle>
+              <circle cx="318" cy="98" r="4" fill="#FFFFFF" stroke="#EAB308" stroke-width="2.5"></circle>
+
+              <!-- X-Axis Timestamps -->
+              <g fill="#6E7B6C" font-family="Spline Sans Mono, monospace" font-size="11" text-anchor="middle">
+                <text x="24" y="148">06:00</text>
+                <text x="92" y="148">08:00</text>
+                <text x="160" y="148">10:00</text>
+                <text x="228" y="148">12:00</text>
+                <text x="318" y="148" fill="#171D16" font-weight="600">14:00</text>
+                <text x="380" y="148">16:00</text>
+                <text x="442" y="148">18:00</text>
+                <text x="496" y="148">20:00</text>
+              </g>
+            </svg>
+
+            <!-- Floating Tooltip Card -->
+            <div class="absolute right-2 bottom-11 rounded-lg bg-light-surface shadow-lg border border-light-outline-variant/40 px-gutter-md py-gutter-sm flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-gutter-md">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">March 24, 2026</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14:00PM</span>
+              </div>
+              <div class="flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-amber-warning inline-block"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Moderate Pollution</span>
+                </div>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface tabular-nums">AQI 42</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Air Flow Status -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-3 rounded-xl bg-light-surface text-light-on-surface p-gutter-lg shadow-xl border border-light-outline-variant/30 flex flex-col justify-between gap-gutter-sm">
+          <header>
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Air Flow Status</h2>
+          </header>
+
+          <!-- Wind Speed + Compass Dial -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums leading-none">7.5</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant mt-1">km/hours</span>
+            </div>
+
+            <!-- Wind Rose Compass SVG -->
+            <div class="relative w-32 h-32 shrink-0 flex items-center justify-center">
+              <svg viewBox="0 0 128 128" class="w-full h-full">
+                <!-- Outer soft ring -->
+                <circle cx="64" cy="64" r="56" fill="#F4FCF0" stroke="#E3EADF" stroke-width="1.5"></circle>
+                <circle cx="64" cy="64" r="42" fill="none" stroke="#DDE5D9" stroke-width="1" stroke-dasharray="2 4"></circle>
+
+                <!-- Inner Dial -->
+                <circle cx="64" cy="64" r="24" fill="#FFFFFF" stroke="#E3EADF" stroke-width="1"></circle>
+
+                <!-- Cardinal Direction Badges (N, E, S, W) -->
+                <g>
+                  <circle cx="64" cy="18" r="9" fill="#006B2C"></circle>
+                  <text x="64" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="Instrument Sans, sans-serif" font-size="9" font-weight="700">N</text>
+
+                  <circle cx="110" cy="64" r="9" fill="#006B2C"></circle>
+                  <text x="110" y="67.5" text-anchor="middle" fill="#FFFFFF" font-family="Instrument Sans, sans-serif" font-size="9" font-weight="700">E</text>
+
+                  <circle cx="64" cy="110" r="9" fill="#006B2C"></circle>
+                  <text x="64" y="113.5" text-anchor="middle" fill="#FFFFFF" font-family="Instrument Sans, sans-serif" font-size="9" font-weight="700">S</text>
+
+                  <circle cx="18" cy="64" r="9" fill="#006B2C"></circle>
+                  <text x="18" y="67.5" text-anchor="middle" fill="#FFFFFF" font-family="Instrument Sans, sans-serif" font-size="9" font-weight="700">W</text>
+                </g>
+
+                <!-- Intercardinal Dots -->
+                <g fill="#BDCABA">
+                  <circle cx="96" cy="32" r="3"></circle>
+                  <circle cx="96" cy="96" r="3"></circle>
+                  <circle cx="32" cy="96" r="3"></circle>
+                  <circle cx="32" cy="32" r="3"></circle>
+                </g>
+              </svg>
+              <div class="absolute inset-0 flex items-center justify-center">
+                <span data-design-text-token="label-lg" class="font-headline text-label-lg text-light-on-surface tabular-nums">1.0 <span class="font-body text-body-sm font-normal">m/s</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fresh Air Movement Banner -->
+          <div class="rounded-lg bg-light-surface-container-low px-gutter-md py-gutter-sm flex items-center gap-gutter-sm border border-light-secondary-container/60">
+            <span class="w-8 h-8 rounded-full bg-light-surface flex items-center justify-center shrink-0 shadow-sm">
+              <span class="material-symbols-outlined text-title-sm text-brand-green" aria-hidden="true">eco</span>
+            </span>
+            <div class="flex flex-col min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface leading-tight">Fresh Air Movement!</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant leading-tight">Wind circulation is helping reduce pollutant</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 3: Carbon Monitoring -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-4 rounded-xl bg-light-surface text-light-on-surface p-gutter-lg shadow-xl border border-light-outline-variant/30 flex flex-col justify-between gap-gutter-sm">
+          <header class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Carbon Monitoring</h2>
+            <div class="flex items-center gap-gutter-md">
+              <div class="flex items-center gap-1.5">
+                <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Current series" class="inline-block w-2.5 h-2.5 rounded-full bg-brand-green"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Current</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Baseline series" class="inline-block w-2.5 h-2.5 rounded-full bg-amber-warning"></span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Baseline</span>
+              </div>
+            </div>
+          </header>
+
+          <!-- Dual Carbon Wave Chart -->
+          <div class="w-full h-24">
+            <svg viewBox="0 0 360 95" class="w-full h-full">
+              <!-- Y-Axis Labels -->
+              <g fill="#6E7B6C" font-family="Spline Sans Mono, monospace" font-size="10">
+                <text x="0" y="14">200k</text>
+                <text x="0" y="50">100k</text>
+                <text x="0" y="86">0</text>
+              </g>
+
+              <!-- Baseline Wave (Yellow) -->
+              <path d="M44,46 C70,46 82,66 104,64 C126,62 138,44 156,56 C174,68 182,86 196,82 C210,78 218,38 242,40 C266,42 276,66 300,58 C320,52 332,46 352,46" fill="none" stroke="#EAB308" stroke-width="2" stroke-linecap="round"></path>
+
+              <!-- Current Wave (Green) -->
+              <path d="M44,46 C70,46 88,24 114,26 C140,28 156,48 180,50 C204,52 218,44 238,32 C258,20 278,18 300,32 C320,44 334,46 352,46" fill="none" stroke="#1CA64D" stroke-width="2.2" stroke-linecap="round"></path>
+            </svg>
+          </div>
+
+          <!-- Dark Net Carbon Offset Callout (from Component Kit: card-interactive) -->
+          <a href="#carbon-offset" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="rounded-lg bg-dark-card text-on-dark-card px-gutter-md py-gutter-sm shadow-md flex items-center gap-gutter-md transition-transform duration-state-change ease-state-change hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-green">
+            <div class="w-10 h-10 rounded-full bg-brand-green/20 flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-headline-md text-brand-mint" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">eco</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-card-muted">Net Carbon Offset</span>
+              <span data-design-text-token="headline-md" class="font-headline text-headline-md text-brand-mint tabular-nums leading-tight">
+                101.850.000 <span class="font-body text-body-sm font-normal text-dark-card-muted">Ton Co2e</span>
+              </span>
+            </div>
+          </a>
+        </article>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var navTabs = document.querySelectorAll('.nav-tab');
+      navTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          navTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+            t.classList.add('text-light-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('bg-light-inverse-surface', 'text-light-inverse-on-surface');
+          tab.classList.remove('text-light-on-surface-variant');
+        });
+      });
+
+      var timeTabs = document.querySelectorAll('.timeframe-tab');
+      var paths = {
+        realtime: 'M16,96 C38,42 62,40 82,78 C102,112 122,56 146,72 C170,88 188,108 212,68 C236,28 256,95 278,84 C298,74 306,86 318,98',
+        weekly: 'M16,82 C44,64 68,52 96,68 C124,84 148,44 176,54 C204,64 230,86 258,72 C286,58 302,82 318,98',
+        monthly: 'M16,66 C48,88 74,48 106,58 C138,68 164,92 196,70 C228,48 256,74 286,84 C302,90 310,94 318,98',
+        yearly: 'M16,104 C50,90 80,68 114,74 C148,80 176,52 210,58 C244,64 274,88 300,92 C310,94 314,96 318,98'
+      };
+      var lineEl = document.getElementById('pollution-line');
+      var areaEl = document.getElementById('pollution-area');
+
+      timeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          timeTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-light-surface', 'text-light-on-surface', 'shadow-sm');
+            t.classList.add('text-light-on-surface-variant');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('bg-light-surface', 'text-light-on-surface', 'shadow-sm');
+          tab.classList.remove('text-light-on-surface-variant');
+
+          var key = tab.getAttribute('data-timeframe');
+          if (paths[key] && lineEl && areaEl) {
+            lineEl.setAttribute('d', paths[key]);
+            areaEl.setAttribute('d', paths[key] + ' L318,130 L16,130 Z');
+          }
+        });
+      });
+
+      var contours = document.getElementById('heatmap-contours');
+      var btnLayers = document.getElementById('btn-layers');
+      if (btnLayers && contours) {
+        btnLayers.addEventListener('click', function () {
+          var isHidden = contours.style.opacity === '0';
+          contours.style.opacity = isHidden ? '1' : '0';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

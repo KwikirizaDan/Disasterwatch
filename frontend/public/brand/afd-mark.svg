@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Action For Disaster</title>
+  <rect width="64" height="64" rx="16" fill="#10242F"/>
+  <path d="M32 8c-11 0-20 8.7-20 19.5C12 42 32 57 32 57s20-15 20-29.5C52 16.7 43 8 32 8Z" fill="#EAF1F4"/>
+  <circle cx="32" cy="27" r="9" fill="#1F6F8B"/>
+  <path d="M27 31 38 20m-8 0h8v8" fill="none" stroke="#E8710A" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+</svg>

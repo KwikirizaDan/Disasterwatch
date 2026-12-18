@@ -1,0 +1,19 @@
+# Full Action For Disaster stack: database, Redis, API, worker, scheduler, and frontend.
+# Copy .env.example to .env and backend/.env.example to backend/.env before starting.
+name: action-for-disaster
+
+include:
+  - backend/docker-compose.yml
+
+services:
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Read from your shell or a root `.env` (git-ignored).
+        NEXT_PUBLIC_MAPBOX_TOKEN: ${NEXT_PUBLIC_MAPBOX_TOKEN:-}
+    ports:
+      - "${WEB_PORT:-3001}:3000"
+    depends_on:
+      - api
+    restart: unless-stopped

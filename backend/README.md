@@ -1,13 +1,13 @@
-# DisasterMap API
+# Action For Disaster (AFD) — API
 
-Production-oriented FastAPI backend for DisasterMap Uganda, designed and maintained by **Binary Labs Solutions, Kampala, Uganda**.
+Production-oriented FastAPI backend for Action For Disaster (AFD), serving disaster information and alerts for communities worldwide. Designed and maintained by **Binary Labs Solutions**.
 
 ## Capabilities
 
 - Public event map API with district, category, severity, status, and date filters
 - District reference data, seven-day forecasts, and explainable risk scores
 - ReliefWeb, WHO, FAO GIEWS, and Open-Meteo ingestion adapters
-- Clerk-managed user authentication, role-aware subscriptions, Flutterwave mobile-money payments, and renewal reminders
+- SuperTokens email/password authentication and sessions, role-aware subscriptions, Flutterwave mobile-money payments, and renewal reminders
 - Public SMS/API event confirmation and dispute capture without storing raw phone numbers
 - Field-report intake and administrator moderation
 - API-key access for NGO/government integrations with Redis rate limiting
@@ -19,8 +19,8 @@ Production-oriented FastAPI backend for DisasterMap Uganda, designed and maintai
 ## Architecture
 
 ```text
-FastAPI API ───────┐
-                  ├── PostgreSQL 16 + PostGIS + pgvector
+FastAPI API ───────┬── SuperTokens core (users, sessions)
+                  ├── PostgreSQL (host) + PostGIS + pgvector
 ARQ worker ───────┤
                   ├── Redis (ARQ, USSD state, rate limits)
 APScheduler ──────┤
@@ -29,17 +29,27 @@ APScheduler ──────┤
 
 The scheduler runs as a **separate singleton process**. Keep `RUN_SCHEDULER_IN_API=false` when using Docker Compose or multiple Uvicorn workers to prevent duplicate ingestion.
 
-## Quick start with Docker
+## Docker images and services
+
+The same `action-for-disaster-api:local` image runs migrations, the API, the ARQ worker, and the scheduler. PostgreSQL runs on the host (local install) and containers reach it through `host.docker.internal`; set `DATABASE_URL` and `SUPERTOKENS_DATABASE_URI` to your local credentials. A Docker database built from `Dockerfile.db` (PostGIS and pgvector) is still available with `--profile docker-db`.
+
+| Service | Image | Purpose |
+|---|---|---|
+| `supertokens` | `supertokens/supertokens-postgresql:12.5.0` | Auth core: users and sessions, stored in the `supertokens` database |
+| `db` (optional, `docker-db` profile) | `action-for-disaster-db:local` | PostgreSQL 16 with PostGIS and pgvector |
+| `redis` | `redis:7-alpine` | ARQ queue, USSD state, and rate limits |
+| `migrate`, `api`, `worker`, `scheduler` | `action-for-disaster-api:local` | Alembic migration and backend processes |
+| `neo4j` (optional) | `neo4j:5-community` | Local graph development; enabled with the `graph` profile |
 
 Prerequisites: Docker Desktop with Compose v2.
 
 ```powershell
 Copy-Item .env.example .env
-# Edit .env and replace secrets/integration credentials as needed.
+# Edit credentials or provider values when needed.
 docker compose up --build
 ```
 
-The `migrate` service applies Alembic migrations before the API, ARQ worker, and scheduler start.
+The `migrate` service applies Alembic migrations before the API, ARQ worker, and scheduler start. To run the optional Neo4j container, set `NEO4J_URI=bolt://neo4j:7687` and a matching password in `backend/.env`, set `NEO4J_AUTH` in the root `.env`, then run `docker compose --profile graph up --build` from the repository root.
 
 Services:
 
@@ -47,8 +57,10 @@ Services:
 |---|---|
 | API | http://localhost:8000 |
 | Swagger UI (development) | http://localhost:8000/docs |
-| PostgreSQL | localhost:5432 |
+| PostgreSQL (host) | localhost:5432 |
+| SuperTokens core | http://localhost:3567 |
 | Redis | localhost:6379 |
+| Neo4j Browser (optional) | http://localhost:7474 |
 
 Check readiness:
 
@@ -56,27 +68,34 @@ Check readiness:
 curl.exe http://localhost:8000/health/ready
 ```
 
-## Local Python 3.12 setup
+## Local Python 3.12 setup with uv
+
+Install `uv` using the [official installation guide](https://docs.astral.sh/uv/getting-started/installation/), then create and populate the backend virtual environment:
 
 ```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements-dev.txt
+uv venv --python 3.12 .venv
+uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
 Copy-Item .env.example .env
-docker compose up -d db redis
-alembic upgrade head
-uvicorn app.main:app --reload --port 8000
 ```
+
+Start the local data services and API:
+
+```powershell
+docker compose up -d redis supertokens   # PostgreSQL is the local install
+.\.venv\Scripts\python.exe -m alembic upgrade head
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+The `.venv` directory is ignored by Git. Use `.venv\Scripts\python.exe` in Windows terminals or activate it with `.venv\Scripts\Activate.ps1`.
 
 Run background processes in separate terminals:
 
 ```powershell
-python -m arq app.workers.settings.WorkerSettings
-python -m app.scheduler
+.\.venv\Scripts\python.exe -m arq app.workers.settings.WorkerSettings
+.\.venv\Scripts\python.exe -m app.scheduler
 ```
 
-> The database container in `Dockerfile.db` installs pgvector on top of `postgis/postgis:16-3.4`; a plain PostGIS image cannot satisfy the vector migration.
+> `Dockerfile.db` adds pgvector to the PostGIS PostgreSQL image; the API build installs Python dependencies with the pinned Astral `uv` image.
 
 ## Main API routes
 
@@ -85,16 +104,17 @@ python -m app.scheduler
 | GET | `/v1/events` | Public |
 | GET | `/v1/events/{event_id}` | Public |
 | POST | `/v1/events/{event_id}/verify` | Public/rate-limit at gateway |
-| POST | `/v1/events/{event_id}/broadcast` | Clerk session + local admin role |
+| POST | `/v1/events/{event_id}/broadcast` | Session + local admin role |
 | GET | `/v1/districts` | Public |
 | GET | `/v1/districts/{district_id}/forecast` | Public |
 | GET | `/v1/districts/{district_id}/risk` | Public |
-| GET | `/v1/auth/me` | Clerk session JWT |
-| GET/POST | `/v1/me/subscription` | Clerk session JWT |
-| POST | `/v1/payments/initiate` | Clerk session JWT |
-| GET | `/v1/payments/me/payments` | Clerk session JWT |
+| POST | `/auth/signup`, `/auth/signin`, `/auth/signout`, `/auth/session/refresh` | SuperTokens (served by the SDK middleware) |
+| GET | `/v1/auth/me` | Session |
+| GET/POST | `/v1/me/subscription` | Session |
+| POST | `/v1/payments/initiate` | Session |
+| GET | `/v1/payments/me/payments` | Session |
 | POST | `/v1/field-reports` | Public |
-| GET/PATCH | `/v1/field-reports...` | Clerk session + local admin role |
+| GET/PATCH | `/v1/field-reports...` | Session + local admin role |
 | GET | `/v1/api/events` | `X-API-Key` |
 | GET | `/v1/api/districts` | `X-API-Key` |
 | GET | `/v1/api/risk` | `X-API-Key` |
@@ -105,24 +125,18 @@ python -m app.scheduler
 
 ## Authentication model
 
-Clerk manages sign-up, sign-in, sessions, and session JWT issuance. User routes expect:
+SuperTokens handles sign-up, sign-in, sessions, refresh and password reset. The `supertokens-python` SDK serves those routes under `/auth/*` and talks to the SuperTokens core. Browsers use httpOnly session cookies; other clients can use header mode (`st-auth-mode: header`, then `Authorization: Bearer <access token>`).
+
+The SuperTokens user ID is stored on the local profile:
 
 ```text
-Authorization: Bearer <clerk-session-jwt>
+user_profiles.auth_provider = "supertokens"
+user_profiles.auth_subject  = SuperTokens user ID
 ```
 
-The API validates each token with the configured RS256 public key (`CLERK_JWT_KEY`), or the instance JWKS when only `CLERK_SECRET_KEY` is available. Validation covers the signature, expiration, not-before and issued-at times, API audience, authorized party (`azp`), and active session status.
+The local UUID remains the primary key used by subscriptions, payments, reports, and API keys. The first authenticated request can provision a `viewer` profile (`SUPERTOKENS_AUTO_PROVISION_USERS`). Existing accounts are not silently linked by email; an administrator must resolve email collisions. Local `is_active`, `disabled_at`, and `role` checks remain authoritative for authorization. Protect routes with `CurrentUser` or `AdminUser` from `app/dependencies.py`.
 
-Clerk's string user ID (`user_...`) is not a database UUID. It is stored as:
-
-```text
-user_profiles.auth_provider = "clerk"
-user_profiles.auth_subject  = Clerk JWT sub claim
-```
-
-The existing local UUID remains the primary key used by subscriptions, payments, reports, and API keys. A valid first request can lazily provision a `viewer` profile through the Clerk Backend API. Existing accounts are not silently linked by email; an administrator must resolve email collisions. Local `is_active`, `disabled_at`, and `role` checks remain authoritative for authorization.
-
-This API does not provide a login endpoint or store user passwords. A Clerk frontend signs in and sends the resulting session token to FastAPI.
+Full usage, endpoints, curl examples and frontend notes: [docs/AUTH.md § 11](../docs/AUTH.md#11-using-supertokens).
 
 API keys have the form:
 
@@ -137,10 +151,8 @@ Only a short prefix and a bcrypt hash of the complete key are stored. Create key
 Environment files are intentionally ignored by Git. Maintain a local `.env` from your private template. Important production rules:
 
 - `APP_SECRET_KEY` must be at least 32 random characters.
-- Configure `CLERK_SECRET_KEY` for automatic user provisioning and `CLERK_AUTHORIZED_PARTIES` with the exact frontend origins.
-- Set `CLERK_JWT_AUDIENCE` only when Clerk session tokens include that `aud` claim; the expected value is `disastermap-api`.
-- `CLERK_JWT_KEY` is an optional static RSA public key for networkless verification. Update it and redeploy when Clerk rotates the key; omit it to use the cached, authenticated JWKS endpoint.
-- Never expose `CLERK_SECRET_KEY` to frontend code or use the local development `.env` in production.
+- Set `SUPERTOKENS_API_KEY` (the same value as `API_KEYS` on the core) and HTTPS `SUPERTOKENS_API_DOMAIN` / `SUPERTOKENS_WEBSITE_DOMAIN`; production refuses to start without them.
+- Set `SUPERTOKENS_ALLOW_SIGN_UP=false` for invite-only staff accounts.
 - Configure `FLUTTERWAVE_WEBHOOK_SECRET`, `EGOSMS_WEBHOOK_TOKEN`, and `GREENAPI_WEBHOOK_TOKEN` before enabling production webhooks.
 - `FAO_GIEWS_BASE_URL` must be a machine-readable JSON or RSS URL; public FAO web pages are not a stable API.
 - Sentry, Neo4j, DeepSeek, Telegram, and messaging integrations are optional at boot.
@@ -185,7 +197,7 @@ The unit/smoke suite does not require live providers. A full migration/PostGIS c
 - Run one scheduler process only.
 - Run one or more Uvicorn workers with `RUN_SCHEDULER_IN_API=false`.
 - Place the API behind TLS and a gateway that rate-limits public verification/report endpoints.
-- Rotate Clerk, webhook, and provider secrets through a secret manager.
+- Rotate the SuperTokens API key, webhook, and provider secrets through a secret manager.
 - Use a least-privilege database role for runtime; only the migration role needs extension privileges.
 - Configure ARQ retry/dead-letter monitoring and provider webhook alerting.
 - Back up PostgreSQL and test point-in-time recovery.

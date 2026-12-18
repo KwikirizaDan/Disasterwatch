@@ -13,7 +13,7 @@ class ORMModel(BaseModel):
 
 class UserProfileOut(ORMModel):
     id: uuid.UUID
-    email: EmailStr
+    email: EmailStr | None
     full_name: str | None
     role: Literal[
         "admin",
@@ -34,13 +34,13 @@ class UserProfileOut(ORMModel):
     created_at: datetime
 
 
-class ClerkIdentityOut(BaseModel):
+class SessionIdentityOut(BaseModel):
     user_id: str
-    session_id: str | None = None
+    session_handle: str
 
 
 class AuthUserOut(ORMModel):
     user: UserProfileOut
-    clerk: ClerkIdentityOut
+    session: SessionIdentityOut
     permissions: list[str] = Field(default_factory=list)
     notification_preferences: dict[str, Any] = Field(default_factory=dict)

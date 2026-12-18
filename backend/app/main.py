@@ -9,7 +9,10 @@ from fastapi.responses import JSONResponse, ORJSONResponse
 import sentry_sdk
 import structlog
 from sqlalchemy import text
+from supertokens_python import get_all_cors_headers
+from supertokens_python.framework.fastapi import get_middleware
 
+from app.auth.supertokens import init_supertokens
 from app.config import settings
 from app.db.base import Base
 from app.db.engine import dispose_engine, engine
@@ -32,7 +35,7 @@ logger = structlog.get_logger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    import app.models  # noqa: F401 - register metadata
+    import app.models as _models  # noqa: F401 - register metadata; keeps `app` bound to FastAPI
 
     if settings.CREATE_TABLES_ON_STARTUP:
         async with engine.begin() as connection:
@@ -77,13 +80,25 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    # SuperTokens serves its auth routes (``/auth/*``) and turns session
+    # errors from ``verify_session`` into 401 responses. Add CORS last so it
+    # is the outermost middleware and also covers SuperTokens responses.
+    init_supertokens()
+    app.add_middleware(get_middleware())
+
     origins = settings.allowed_origins
     app.add_middleware(
         CORSMiddleware,
         allow_origins=origins,
         allow_credentials="*" not in origins,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "X-API-Key", "Idempotency-Key"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "X-API-Key",
+            "Idempotency-Key",
+            *get_all_cors_headers(),
+        ],
     )
 
     app.include_router(auth.router, prefix="/v1/auth", tags=["Authentication"])

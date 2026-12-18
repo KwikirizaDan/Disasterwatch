@@ -1,0 +1,292 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WeatherSwim — Disputed Items &amp; Sensor Audit</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1CA64D',
+        'brand-mint': '#43C265',
+        'cyan-humidity': '#0EA5E9',
+        'orange-temp': '#F97316',
+        'amber-warning': '#EAB308',
+        'coral-high': '#EF4444',
+        'dark-card': '#141816',
+        'on-dark-card': '#FFFFFF',
+        'dark-card-muted': '#9CA3AF',
+        'light-primary': '#006B2C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00873A',
+        'light-on-primary-container': '#F7FFF2',
+        'light-secondary': '#3B6842',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#BAECBC',
+        'light-on-secondary-container': '#406C46',
+        'light-tertiary': '#A72D51',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4FCF0',
+        'light-on-background': '#171D16',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#D5DCD1',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF6EA',
+        'light-surface-container': '#E9F0E5',
+        'light-surface-container-high': '#E3EADF',
+        'light-surface-container-highest': '#DDE5D9',
+        'light-on-surface': '#171D16',
+        'light-surface-variant': '#D9E6D5',
+        'light-on-surface-variant': '#3E4A3D',
+        'light-outline': '#6E7B6C',
+        'light-outline-variant': '#BDCABA',
+        'light-inverse-surface': '#171D16',
+        'light-inverse-on-surface': '#FFFFFF',
+        'light-inverse-primary': '#62DF7D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '18px',
+        'xl': '22px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
+
+  <div class="min-h-[1024px] w-full flex flex-col bg-light-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Shared Top Navigation Shell -->
+    <header class="relative z-20 flex flex-wrap lg:flex-nowrap items-center justify-between gap-gutter-sm px-gutter-lg pt-gutter-md pb-gutter-sm">
+      <div class="flex items-center gap-gutter-md">
+        <a href="../dashboard/WeatherSwimDashboard.html" class="flex items-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-md px-gutter-xs py-gutter-xs shrink-0">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tracking-tight">Weather<span class="text-light-primary">Swim</span></span>
+        </a>
+
+        <nav aria-label="Primary" class="shrink-0">
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+            <div role="tablist" aria-label="Primary navigation" class="inline-flex items-center gap-gutter-xs rounded-full bg-light-surface/90 backdrop-blur-md p-gutter-xs shadow-sm border border-light-outline-variant/40">
+              <a href="../dashboard/WeatherSwimDashboard.html" class="nav-tab whitespace-nowrap rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+              </a>
+              <a href="../disputed/DisputedItems.html" aria-current="page" class="nav-tab whitespace-nowrap rounded-full bg-light-inverse-surface text-light-inverse-on-surface px-gutter-md py-gutter-sm transition-colors duration-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Disputed Items</span>
+              </a>
+              <a href="../action-plan/ActionPlan.html" class="nav-tab whitespace-nowrap rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Action Plan</span>
+              </a>
+              <a href="../documents/DocumentsPage.html" class="nav-tab whitespace-nowrap rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Documents</span>
+              </a>
+              <a href="../research/ResearchPage.html" class="nav-tab whitespace-nowrap rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Research</span>
+              </a>
+              <a href="../about/AboutUs.html" class="nav-tab whitespace-nowrap rounded-full text-light-on-surface-variant px-gutter-md py-gutter-sm transition-colors duration-state-change hover:bg-light-surface-container-low">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">About Us</span>
+              </a>
+            </div>
+          </div>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface/90 backdrop-blur-md px-gutter-md py-gutter-sm border border-light-outline-variant/50 shadow-sm w-36">
+          <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant" aria-hidden="true">search</span>
+          <input id="header-disputed-search" type="search" aria-label="Search disputed sensors" placeholder="Search..." class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+          <button type="submit" aria-label="Filter results" class="inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">filter_alt</span>
+          </button>
+        </form>
+
+        <a href="../broadcasts/AlertBroadcasts.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface/90 backdrop-blur-md text-light-on-surface border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+        </a>
+
+        <a href="../settings/SettingsPage.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Settings" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface/90 backdrop-blur-md text-light-on-surface border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">settings</span>
+        </a>
+
+        <a href="../profile/ProfilePage.html" aria-label="Cansaas Agency profile" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface/90 backdrop-blur-md pl-1.5 pr-gutter-md py-1.5 border border-light-outline-variant/50 shadow-sm transition-colors duration-state-change hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="w-8 h-8 rounded-full bg-light-primary flex items-center justify-center text-light-on-primary shrink-0">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">asterisk</span>
+          </span>
+          <span class="flex flex-col items-start text-left">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface leading-tight">Cansaas Agency</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant leading-tight">cansaas.weather.com</span>
+          </span>
+          <span class="material-symbols-outlined text-title-sm text-light-on-surface-variant ml-1" aria-hidden="true">keyboard_arrow_down</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Disputed Items Content -->
+    <main class="flex-1 px-gutter-lg pb-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+
+      <section class="rounded-xl bg-light-surface p-gutter-xl shadow-lg border border-light-outline-variant/40 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-error">SENSOR AUDIT QUEUE · 3 FLAGGED</span>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Disputed Items &amp; Sensor Audit</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Compare conflicting field telemetry against radar baselines and sign off on verified readings.</p>
+        </div>
+      </section>
+
+      <!-- 2-Column Queue + Side-by-Side Comparison -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left: Flagged Queue (5 cols) -->
+        <section class="lg:col-span-5 rounded-xl bg-light-surface p-gutter-lg shadow-md border border-light-outline-variant/40 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface mb-1">Review Queue</h2>
+
+          <button type="button" class="audit-item text-left rounded-lg bg-light-surface-container-low p-gutter-md border-2 border-light-primary flex flex-col gap-1">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Kallang Canal Gauge #12</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-error">SUBMERGED?</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Field: 240 mm/hr vs. Radar: 18 mm/hr</span>
+          </button>
+
+          <button type="button" class="audit-item text-left rounded-lg bg-light-surface-container-low p-gutter-md border border-light-outline-variant/40 flex flex-col gap-1 hover:bg-light-surface-container">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Ang Mo Kio PM2.5 Node #04</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">DRIFT +14%</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Field: 48 AQI vs. Neighbor: 42 AQI</span>
+          </button>
+
+          <button type="button" class="audit-item text-left rounded-lg bg-light-surface-container-low p-gutter-md border border-light-outline-variant/40 flex flex-col gap-1 hover:bg-light-surface-container">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Changi Wind Anemometer #09</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">TIMEOUT</span>
+            </div>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Packet gap 4m 12s during squall</span>
+          </button>
+        </section>
+
+        <!-- Right: Side-by-Side Telemetry & Sign-Off (7 cols) -->
+        <section class="lg:col-span-7 rounded-xl bg-light-surface p-gutter-xl shadow-md border border-light-outline-variant/40 flex flex-col gap-gutter-lg">
+          <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">AUDIT #AUD-9041 · 13:52</span>
+              <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Kallang Canal Gauge #12</h2>
+            </div>
+            <span id="audit-status-pill" class="rounded-full bg-light-error-container text-light-on-error-container px-gutter-md py-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md">PENDING SIGN-OFF</span>
+            </span>
+          </header>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="rounded-lg bg-light-surface-container-low p-gutter-lg border border-light-outline-variant/30 flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">FIELD SENSOR READING</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-error tabular-nums">240 mm/hr</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ultrasonic probe flagged debris lock</span>
+            </div>
+
+            <div class="rounded-lg bg-dark-card text-on-dark-card p-gutter-lg flex flex-col gap-1">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-dark-card-muted">DOPPLER RADAR BASELINE</span>
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-brand-mint tabular-nums">18 mm/hr</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-dark-card-muted">Confirmed by adjacent Basin #11</span>
+            </div>
+          </div>
+
+          <footer class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant/30">
+            <button id="override-btn" type="button" class="rounded-full bg-light-surface text-light-on-surface border border-light-outline-variant px-gutter-lg py-gutter-sm hover:bg-light-surface-container-low transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Flag for Field Maintenance</span>
+            </button>
+            <button id="approve-radar-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="rounded-full bg-light-inverse-surface text-light-inverse-on-surface px-gutter-lg py-gutter-sm hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Accept Radar Baseline</span>
+            </button>
+          </footer>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var pill = document.getElementById('audit-status-pill');
+      var approveBtn = document.getElementById('approve-radar-btn');
+      var overrideBtn = document.getElementById('override-btn');
+      if (approveBtn && pill) {
+        approveBtn.addEventListener('click', function () {
+          pill.className = 'rounded-full bg-light-secondary-container text-light-on-secondary-container px-gutter-md py-1';
+          pill.querySelector('span').textContent = 'SIGNED OFF · RADAR';
+        });
+      }
+      if (overrideBtn && pill) {
+        overrideBtn.addEventListener('click', function () {
+          pill.className = 'rounded-full bg-light-surface-container text-light-on-surface px-gutter-md py-1';
+          pill.querySelector('span').textContent = 'MAINTENANCE DISPATCHED';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

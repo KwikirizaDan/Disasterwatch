@@ -5,9 +5,8 @@ import os
 
 os.environ["APP_ENV"] = "test"
 os.environ["APP_SECRET_KEY"] = "test-app-secret-that-is-long-enough-for-validation-0001"
-os.environ["CLERK_SECRET_KEY"] = ""
-os.environ["CLERK_JWT_KEY"] = ""
-os.environ["CLERK_JWT_AUDIENCE"] = "disastermap-api"
-os.environ["CLERK_AUTHORIZED_PARTIES"] = "http://localhost:3000"
+# No SuperTokens core runs in tests; checks never reach this address.
+os.environ["SUPERTOKENS_CONNECTION_URI"] = "http://localhost:3567"
+os.environ["SUPERTOKENS_API_KEY"] = ""
 os.environ["RUN_SCHEDULER_IN_API"] = "false"
 os.environ["CREATE_TABLES_ON_STARTUP"] = "false"

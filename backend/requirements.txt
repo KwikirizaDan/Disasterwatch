@@ -12,13 +12,13 @@ pgvector==0.3.2
 greenlet==3.0.3
 
 # Validation
-pydantic==2.9.2
+pydantic==2.10.6
 pydantic-settings==2.5.2
 email-validator==2.2.0
 shapely==2.0.6
 
 # Auth
-PyJWT[crypto]==2.15.0
+supertokens-python==0.31.4
 bcrypt==4.3.0
 
 # Job queue and scheduling

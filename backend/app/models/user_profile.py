@@ -47,6 +47,10 @@ class UserProfile(Base):
         UniqueConstraint(
             "auth_provider", "auth_subject", name="uq_user_profiles_external_identity"
         ),
+        CheckConstraint(
+            "email IS NOT NULL OR (auth_provider IS NOT NULL AND auth_subject IS NOT NULL)",
+            name="email_or_identity",
+        ),
         Index("ix_user_profiles_role_active", "role", "is_active"),
         Index("ix_user_profiles_last_login_at", "last_login_at"),
     )
@@ -54,7 +58,8 @@ class UserProfile(Base):
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), primary_key=True, default=new_uuid
     )
-    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)
+    # NULL for phone-only (passwordless) users; the phone stays in SuperTokens.
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True, unique=True)
     full_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
     role: Mapped[str] = mapped_column(
         String(30), nullable=False, default="viewer", server_default=text("'viewer'")

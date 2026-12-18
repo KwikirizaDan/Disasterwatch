@@ -27,7 +27,7 @@ async def test_auth_me_rejects_missing_session_token():
         response = await client.get("/v1/auth/me")
 
     assert response.status_code == 401
-    assert response.headers["www-authenticate"] == "Bearer"
+    assert response.json() == {"message": "unauthorised"}
 
 
 def test_openapi_generation_succeeds():
