@@ -27,7 +27,7 @@ const NAV = [
 const FLOAT = "surface-float";
 
 const PILL = "flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors";
-const PILL_ON = "bg-inverse text-inverse-foreground";
+const PILL_ON = "bg-primary text-primary-foreground";
 const PILL_OFF = "text-foreground hover:bg-muted";
 
 /** Separate floating utility link, matching the reference header. */

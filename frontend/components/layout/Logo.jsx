@@ -9,10 +9,10 @@ export default function Logo({ compact = false }) {
   return (
     <Link href="/" className="flex min-h-11 shrink-0 items-center gap-3" aria-label="Action For Disaster, home">
       <span
-        className={`relative flex h-10 w-10 items-center justify-center rounded-xl bg-inverse text-inverse-foreground shadow-sm transition-transform duration-300 ease-in motion-reduce:transition-none ${compact ? "scale-90" : ""}`}
+        className={`relative flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-300 ease-in motion-reduce:transition-none ${compact ? "scale-90" : ""}`}
         aria-hidden
       >
-        <MapPin className="h-7 w-7 text-inverse-foreground" strokeWidth={1.8} />
+        <MapPin className="h-7 w-7 text-primary-foreground" strokeWidth={1.8} />
         <MoveUpRight className="absolute h-3.5 w-3.5 text-sev-warning" strokeWidth={3} />
       </span>
       <span className="hidden leading-tight min-[420px]:block">

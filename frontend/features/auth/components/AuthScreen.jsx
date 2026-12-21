@@ -70,7 +70,7 @@ export function SubmitButton({ busy, children }) {
     <button
       type="submit"
       disabled={busy}
-      className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-inverse px-6 text-sm font-semibold text-inverse-foreground shadow-sm transition-colors duration-200 ease-in hover:bg-primary hover:text-primary-foreground disabled:opacity-70"
+      className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 ease-in hover:bg-primary/90 disabled:opacity-70"
     >
       {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
       {children}

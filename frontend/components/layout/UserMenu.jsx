@@ -84,7 +84,7 @@ export default function UserMenu() {
       >
         <span
           className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
-            isAuthenticated ? "bg-primary text-primary-foreground" : "bg-inverse text-inverse-foreground"
+            "bg-primary text-primary-foreground"
           }`}
           aria-hidden
         >
@@ -126,7 +126,7 @@ export default function UserMenu() {
                 <p className="truncate text-sm font-semibold">{name}</p>
                 {user?.email && user.email !== name && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
                 {role && (
-                  <span className="mt-1 inline-block rounded-full bg-inverse px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-inverse-foreground">
+                  <span className="mt-1 inline-block rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-secondary-foreground">
                     {role}
                   </span>
                 )}
@@ -167,7 +167,7 @@ export default function UserMenu() {
             </p>
             <Link
               href="/login"
-              className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-full bg-inverse px-4 text-sm font-semibold text-inverse-foreground transition-colors hover:bg-inverse/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring "
+              className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring "
             >
               <LogIn className="h-4 w-4" aria-hidden />
               Sign in
