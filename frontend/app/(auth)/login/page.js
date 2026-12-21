@@ -1,18 +1,13 @@
 "use client";
 import { useState } from "react";
-import { useAuth } from "@/features/auth/AuthContext";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import SiteHeader from "@/components/layout/SiteHeader";
+import { useAuth } from "@/features/auth/AuthContext";
+import AuthScreen, { FIELD, LABEL, PasswordField, SubmitButton } from "@/features/auth/components/AuthScreen";
 
+/** Sign-in page, built from the sign-in reference screen. */
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +21,7 @@ export default function LoginPage() {
     const { success, message } = await login(email, password);
     setIsLoading(false);
     if (success) {
-      toast.success("Logged in successfully!");
+      toast.success("Signed in.");
       router.push("/dashboard");
     } else {
       toast.error(message);
@@ -34,34 +29,47 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle>Login</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <Input
+    <>
+      <SiteHeader />
+      <AuthScreen
+        title="Sign in"
+        subtitle="Access live disaster information and agency response views."
+        footer={
+          <>
+            New to Action For Disaster?
+            <Link href="/register" className="ml-1 font-semibold text-primary hover:underline">
+              Create an account
+            </Link>
+          </>
+        }
+      >
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="signin-email" className={LABEL}>Work email</label>
+            <input
+              id="signin-email"
               type="email"
-              placeholder="Email"
+              required
+              autoComplete="email"
+              placeholder="name@agency.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              required
+              className={FIELD}
             />
-            <Input
-              type="password"
-              placeholder="Password"
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="signin-password" className={LABEL}>Password</label>
+            <PasswordField
+              id="signin-password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
+              onChange={setPassword}
             />
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Login
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+          </div>
+          <SubmitButton busy={isLoading}>Sign in</SubmitButton>
+        </form>
+      </AuthScreen>
+    </>
   );
 }

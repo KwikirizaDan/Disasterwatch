@@ -1,70 +1,79 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { Menu, Search, X } from "lucide-react";
-import { Button } from "../ui/button";
-import { ThemeToggle } from "./ThemeToggle";
-import Logo from "./Logo";
-import MainNav from "./MainNav";
-import MobileNav from "./MobileNav";
-import HeaderSearch from "./HeaderSearch";
-import { AccountLink, HeaderIconLinks, SubscribeButton } from "./HeaderActions";
+import { useEffect, useState } from "react";
+import GlobalHeader from "./GlobalHeader";
+
+/** Scroll distance before the header docks into its glass bar. */
+const DOCK_AT = 24;
+/** Below this the header never hides, so it is always there near the top of the page. */
+const HIDE_AFTER = 240;
+/** Ignore scroll jitter smaller than this when deciding direction. */
+const DIRECTION_SLOP = 6;
 
 /**
- * Top bar (UI_SPEC.md §3): logo, nav, search, Subscribe, account.
- * The `active` prop is still accepted for existing pages; the active item now comes from the URL.
- * `floating` renders the bar as a glass panel for full-screen map pages (DESIGN.md §5).
+ * The one site header: the entry page's GlobalHeader, sticky, with a skip link and a fixed gap
+ * below it so every page starts the same distance under the header.
+ *
+ * On scroll it docks: the floating controls gather into one frosted bar and the tagline folds
+ * away. Scrolling down hides the bar; scrolling up brings it back. Transitions ease in. With
+ * reduced motion the bar docks without animating and never hides.
+ *
+ * `active` and `floating` are still accepted for existing callers and have no effect.
  */
-// eslint-disable-next-line no-unused-vars
 export default function SiteHeader({ active, floating = false }) {
-  const [open, setOpen] = useState(false);
+  const [docked, setDocked] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lastY = window.scrollY;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+
+      setDocked(y > DOCK_AT);
+      if (reduceMotion.matches || y < HIDE_AFTER) {
+        setHidden(false);
+      } else if (Math.abs(y - lastY) > DIRECTION_SLOP) {
+        setHidden(y > lastY);
+      }
+      if (Math.abs(y - lastY) > DIRECTION_SLOP || y < HIDE_AFTER) lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   return (
-    <header
-      className={
-        floating
-          ? "glass glass-strong relative z-40 mx-2 mt-2 sm:mx-4 sm:mt-3"
-          : "sticky top-0 z-40 border-b bg-background/90 backdrop-blur"
-      }
-    >
+    // Above Leaflet's controls (z-index 1000) so maps scroll under the header.
+    <div className="pointer-events-none sticky top-0 z-[1100] px-2 pb-6 pt-2 md:px-4 md:pt-4">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow"
+        className="pointer-events-auto sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-[var(--radius-control)] focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow"
       >
         Skip to main content
       </a>
-      <div className="flex w-full items-center gap-3 px-4 py-2.5 lg:px-6">
-        <Logo />
-        <MainNav />
-        <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
-          <HeaderSearch className="hidden w-56 md:block lg:hidden 2xl:block 2xl:w-64" />
-          <Link
-            href="/search"
-            aria-label="Search places and disasters"
-            title="Search"
-            className="hidden size-11 items-center justify-center rounded-full border bg-card hover:bg-muted lg:flex 2xl:hidden"
-          >
-            <Search className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
-          </Link>
-          <HeaderIconLinks className="hidden 2xl:flex" />
-          <SubscribeButton className="hidden sm:inline-flex" />
-          <AccountLink className="hidden sm:inline-flex" />
-          <ThemeToggle />
-          <Button
-            variant="outline"
-            size="icon"
-            className="size-11 lg:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X /> : <Menu />}
-          </Button>
-        </div>
+      <div
+        data-docked={docked || undefined}
+        className={`pointer-events-auto rounded-[1.75rem] border p-1.5 transition-[transform,background-color,border-color,box-shadow,opacity] duration-300 ease-in motion-reduce:transition-none ${
+          docked
+            ? "border-float-border bg-float/75 shadow-float backdrop-blur-xl backdrop-saturate-150"
+            : "border-transparent bg-transparent shadow-none"
+        } ${hidden ? "-translate-y-[calc(100%+2rem)] opacity-0" : "translate-y-0 opacity-100"}`}
+      >
+        <GlobalHeader framed compact={docked} />
       </div>
-      {open && <MobileNav onNavigate={() => setOpen(false)} />}
-    </header>
+    </div>
   );
 }

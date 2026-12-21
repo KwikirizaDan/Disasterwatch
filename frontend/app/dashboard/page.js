@@ -1,4 +1,5 @@
 "use client";
+import SiteHeader from "@/components/layout/SiteHeader";
 import ProtectedRoute from "@/features/auth/components/ProtectedRoute";
 import { useAuth } from "@/features/auth/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -14,14 +15,17 @@ export default function DashboardPage() {
   };
 
   return (
+    <>
+    <SiteHeader />
     <ProtectedRoute>
-      <div className="flex flex-col items-center justify-center min-h-screen">
+      <main id="main" className="flex min-h-[calc(100dvh-5rem)] flex-col items-center justify-center">
         <h1 className="text-3xl font-bold">Welcome, {user?.name}</h1>
         <p>Your role is: {user?.role}</p>
         <Button onClick={handleLogout} className="mt-4">
           Logout
         </Button>
-      </div>
+      </main>
     </ProtectedRoute>
+    </>
   );
 }

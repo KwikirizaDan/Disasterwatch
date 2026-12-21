@@ -10,7 +10,7 @@ export default function PageShell({ title, description, actions, width = "wide",
   return (
     <>
       <SiteHeader />
-      <main id="main" className={`mx-auto flex w-full ${max} flex-col gap-6 px-4 py-8 lg:px-6`}>
+      <main id="main" className={`mx-auto flex w-full ${max} flex-col gap-6 px-4 pb-8 lg:px-6`}>
         {(title || actions) && (
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-[70ch]">

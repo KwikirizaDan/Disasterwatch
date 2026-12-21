@@ -4,155 +4,83 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tailwind tokens used by the supplied UI reference screens. */
-@theme {
-  --color-brand-green: #1ca64d;
-  --color-brand-mint: #43c265;
-  --color-cyan-humidity: #0ea5e9;
-  --color-orange-temp: #f97316;
-  --color-amber-warning: #eab308;
-  --color-coral-high: #ef4444;
-  --color-dark-card: #141816;
-  --color-on-dark-card: #ffffff;
-  --color-dark-card-muted: #9ca3af;
-  --color-light-primary: #006b2c;
-  --color-light-on-primary: #ffffff;
-  --color-light-primary-container: #00873a;
-  --color-light-on-primary-container: #f7fff2;
-  --color-light-secondary: #3b6842;
-  --color-light-on-secondary: #ffffff;
-  --color-light-secondary-container: #baecbc;
-  --color-light-on-secondary-container: #406c46;
-  --color-light-tertiary: #a72d51;
-  --color-light-on-tertiary: #ffffff;
-  --color-light-error: #ba1a1a;
-  --color-light-on-error: #ffffff;
-  --color-light-error-container: #ffdad6;
-  --color-light-on-error-container: #93000a;
-  --color-light-background: #f4fcf0;
-  --color-light-on-background: #171d16;
-  --color-light-surface: #ffffff;
-  --color-light-surface-dim: #d5dcd1;
-  --color-light-surface-bright: #ffffff;
-  --color-light-surface-container-lowest: #ffffff;
-  --color-light-surface-container-low: #eff6ea;
-  --color-light-surface-container: #e9f0e5;
-  --color-light-surface-container-high: #e3eadf;
-  --color-light-surface-container-highest: #dde5d9;
-  --color-light-on-surface: #171d16;
-  --color-light-surface-variant: #d9e6d5;
-  --color-light-on-surface-variant: #3e4a3d;
-  --color-light-outline: #6e7b6c;
-  --color-light-outline-variant: #bdcaba;
-  --color-light-inverse-surface: #171d16;
-  --color-light-inverse-on-surface: #ffffff;
-  --color-light-inverse-primary: #62df7d;
-  --font-headline: "Mulish", ui-sans-serif, system-ui, sans-serif;
-  --font-title: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-label: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
-  --text-display-lg: 40px;
-  --text-display-lg--line-height: 44px;
-  --text-display-lg-mobile: 28px;
-  --text-display-lg-mobile--line-height: 34px;
-  --text-headline-lg: 28px;
-  --text-headline-lg--line-height: 34px;
-  --text-headline-md: 22px;
-  --text-headline-md--line-height: 28px;
-  --text-title-lg: 18px;
-  --text-title-lg--line-height: 24px;
-  --text-title-md: 16px;
-  --text-title-md--line-height: 22px;
-  --text-title-sm: 14px;
-  --text-title-sm--line-height: 20px;
-  --text-body-md: 14px;
-  --text-body-md--line-height: 20px;
-  --text-body-sm: 12px;
-  --text-body-sm--line-height: 16px;
-  --text-label-lg: 13px;
-  --text-label-lg--line-height: 18px;
-  --text-label-md: 12px;
-  --text-label-md--line-height: 14px;
-  --text-label-sm: 12px;
-  --text-label-sm--line-height: 14px;
-  --text-mono-sm: 12px;
-  --text-mono-sm--line-height: 14px;
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-page-margin: 24px;
-  --duration-state-change: 120ms;
-  --duration-surface-enter: 200ms;
-  --ease-state-change: ease-out;
-  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   /* DESIGN.md §4: Public Sans for body and UI, Bricolage Grotesque for display and numbers. */
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: var(--font-bricolage), var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
-  --color-brand: var(--brand);
+  --font-heading: var(--font-display);
 
-  /* DESIGN.md §3 base palette and semantic status colors. */
-  --color-ink: var(--ink);
-  --color-water: var(--water);
-  --color-mist: var(--mist);
-  --color-ash: var(--ash);
-  --color-line: var(--line);
-  --color-glass: var(--glass);
-  --color-glass-solid: var(--glass-solid);
+  /* shadcn semantic colours (bg-primary, text-muted-foreground, border-border, ...). */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* AFD extensions, named the shadcn way (token + -foreground pair). */
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-float: var(--float);
+  --color-float-border: var(--float-border);
   --color-sev-watch: var(--sev-watch);
   --color-sev-warning: var(--sev-warning);
   --color-sev-critical: var(--sev-critical);
-  --color-ok: var(--ok);
-  --color-est: var(--est);
-  --color-unv: var(--unv);
-  --radius-panel: var(--radius-panel);
-  --radius-control: var(--radius-control);
-  --radius-chip: var(--radius-chip);
 
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  /* Legacy names: aliases only, so existing pages keep working. Prefer the semantic names. */
+  --color-brand: var(--primary);
+  --color-ink: var(--inverse);
+  --color-water: var(--primary);
+  --color-mist: var(--muted);
+  --color-ash: var(--muted-foreground);
+  --color-line: var(--border);
+  --color-glass: var(--glass);
+  --color-glass-solid: var(--glass-solid);
+  --color-ok: var(--success);
+  --color-est: var(--info);
+  --color-unv: var(--unverified);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-heading: var(--font-display);
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-panel: var(--radius-panel);
+  --radius-control: var(--radius-control);
+  --radius-chip: var(--radius-chip);
+  --shadow-float: var(--shadow-float);
 }
 
 /* DESIGN.md §4 type scale (16 px base). text-xs never goes below 13 px. */
@@ -171,40 +99,162 @@
   --text-stat--line-height: 1;
 }
 
-/* ---------- AFD design tokens (docs/DESIGN.md §3) ---------- */
+/* =====================================================================
+   THEME TOKENS (docs/DESIGN.md §3). Three layers; change colours only here.
+   1. Palette: the only raw colour values.
+   2. Semantic: shadcn tokens (+ AFD extensions) that point at the palette.
+   3. Aliases: legacy names (ink, water, mist, ...), in @theme inline and :root.
+   To retheme the app, edit the palette or repoint a semantic token.
+   ===================================================================== */
+
+/* ---------- 1. Palette ---------- */
 :root {
-  --ink: #10242f;
-  --water: #1f6f8b;
-  --mist: #eaf1f4;
-  --ash: #566872;
-  --line: rgba(16, 36, 47, 0.12);
+  --palette-green-900: #00391a;
+  --palette-green-700: #006b2c;
+  --palette-green-300: #62df7d;
+  --palette-sage-700: #3b6842;
+  --palette-sage-600: #406c46;
+  --palette-sage-200: #baecbc;
 
-  --glass: rgba(255, 255, 255, 0.74);
-  --glass-strong: rgba(255, 255, 255, 0.82);
-  --glass-solid: #f6f9fa;
-  --glass-blur: 18px;
+  --palette-neutral-0: #ffffff;
+  --palette-neutral-25: #f4fcf0;
+  --palette-neutral-50: #eff6ea;
+  --palette-neutral-100: #e9f0e5;
+  --palette-neutral-200: #dde5d9;
+  --palette-neutral-400: #bdcaba;
+  --palette-neutral-700: #3e4a3d;
+  --palette-neutral-850: #1f261e;
+  --palette-neutral-900: #171d16;
+  --palette-neutral-950: #0f150f;
 
-  --sev-watch: #e3b505;
-  --sev-warning: #e8710a;
-  --sev-critical: #c8261b;
-  --ok: #1b7f4b;
-  --est: #1f6f8b;
-  --unv: #6b7280;
+  --palette-red-700: #ba1a1a;
+  --palette-blue-700: #1f6f8b;
+  --palette-gray-500: #6b7280;
 
+  /* Hazard severity (semantic only, DESIGN.md §3). Same in light and dark. */
+  --palette-sev-watch: #e3b505;
+  --palette-sev-warning: #e8710a;
+  --palette-sev-critical: #c8261b;
+  --palette-ok: #1b7f4b;
+
+  /* Data-viz hues (charts). */
+  --palette-data-mint: #43c265;
+  --palette-data-cyan: #0ea5e9;
+  --palette-data-orange: #f97316;
+  --palette-data-amber: #eab308;
+}
+
+/* ---------- 2. Semantic tokens: light ---------- */
+:root {
+  --radius: 0.75rem;
   --radius-panel: 20px;
   --radius-control: 12px;
   --radius-chip: 999px;
+
+  --background: var(--palette-neutral-25);
+  --foreground: var(--palette-neutral-900);
+  --card: var(--palette-neutral-0);
+  --card-foreground: var(--palette-neutral-900);
+  --popover: var(--palette-neutral-0);
+  --popover-foreground: var(--palette-neutral-900);
+  --primary: var(--palette-green-700);
+  --primary-foreground: var(--palette-neutral-0);
+  --secondary: var(--palette-sage-200);
+  --secondary-foreground: var(--palette-sage-600);
+  --muted: var(--palette-neutral-50);
+  --muted-foreground: var(--palette-neutral-700);
+  --accent: var(--palette-neutral-100);
+  --accent-foreground: var(--palette-neutral-900);
+  --destructive: var(--palette-red-700);
+  --destructive-foreground: var(--palette-neutral-0);
+  --border: var(--palette-neutral-400);
+  --input: var(--palette-neutral-400);
+  --ring: var(--palette-green-700);
+
+  --chart-1: var(--palette-green-700);
+  --chart-2: var(--palette-data-mint);
+  --chart-3: var(--palette-data-cyan);
+  --chart-4: var(--palette-data-amber);
+  --chart-5: var(--palette-data-orange);
+
+  --sidebar: var(--palette-neutral-25);
+  --sidebar-foreground: var(--palette-neutral-900);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* AFD extensions. */
+  --inverse: var(--palette-neutral-900);
+  --inverse-foreground: var(--palette-neutral-0);
+  --success: var(--palette-ok);
+  --success-foreground: var(--palette-neutral-0);
+  --info: var(--palette-blue-700);
+  --info-foreground: var(--palette-neutral-0);
+  --unverified: var(--palette-gray-500);
+  --sev-watch: var(--palette-sev-watch);
+  --sev-warning: var(--palette-sev-warning);
+  --sev-critical: var(--palette-sev-critical);
+
+  /* Floating controls over maps (header pills, map buttons, menus). */
+  --float: var(--card);
+  --float-border: color-mix(in srgb, var(--foreground) 15%, transparent);
+  --shadow-float: 0 4px 16px color-mix(in srgb, var(--foreground) 18%, transparent);
+
+  /* Glass panels (DESIGN.md §6). */
+  --glass: color-mix(in srgb, var(--card) 74%, transparent);
+  --glass-strong: color-mix(in srgb, var(--card) 82%, transparent);
+  --glass-solid: var(--background);
+  --glass-blur: 18px;
+  --line: var(--border);
+
+  /* Legacy CSS variable names used in inline styles: aliases only. */
+  --ink: var(--inverse);
+  --water: var(--primary);
+  --mist: var(--muted);
+  --ash: var(--muted-foreground);
+  --brand: var(--primary);
+  --ok: var(--success);
+  --est: var(--info);
+  --unv: var(--unverified);
 }
 
-/* Dark mode: Lake Ink glass with light text (DESIGN.md §3). */
+/* ---------- 2. Semantic tokens: dark ---------- */
 .dark {
-  --water: #5fb3cf;
-  --mist: #1a3441;
-  --ash: #a9bac2;
-  --line: rgba(234, 241, 244, 0.14);
-  --glass: rgba(16, 36, 47, 0.78);
-  --glass-strong: rgba(16, 36, 47, 0.88);
-  --glass-solid: #142c38;
+  --background: var(--palette-neutral-950);
+  --foreground: var(--palette-neutral-200);
+  --card: var(--palette-neutral-900);
+  --card-foreground: var(--palette-neutral-200);
+  --popover: var(--palette-neutral-900);
+  --popover-foreground: var(--palette-neutral-200);
+  --primary: var(--palette-green-300);
+  --primary-foreground: var(--palette-green-900);
+  --secondary: var(--palette-sage-700);
+  --secondary-foreground: var(--palette-sage-200);
+  --muted: var(--palette-neutral-850);
+  --muted-foreground: var(--palette-neutral-400);
+  --accent: var(--palette-neutral-850);
+  --accent-foreground: var(--palette-neutral-200);
+  --destructive: #ffb4ab;
+  --destructive-foreground: #690005;
+  --border: color-mix(in srgb, var(--palette-neutral-200) 16%, transparent);
+  --input: color-mix(in srgb, var(--palette-neutral-200) 22%, transparent);
+  --ring: var(--palette-green-300);
+
+  --chart-1: var(--palette-green-300);
+
+  --sidebar: var(--palette-neutral-900);
+  --sidebar-foreground: var(--palette-neutral-200);
+
+  --inverse: var(--palette-neutral-200);
+  --inverse-foreground: var(--palette-neutral-900);
+  --info: #5fb3cf;
+  --info-foreground: #0b1a22;
+
+  --glass: color-mix(in srgb, var(--card) 78%, transparent);
+  --glass-strong: color-mix(in srgb, var(--card) 88%, transparent);
 }
 
 @supports not (backdrop-filter: blur(1px)) {
@@ -215,19 +265,6 @@
   }
 }
 
-.reference-page {
-  min-height: 100dvh;
-  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-}
-.reference-page .font-display,
-.reference-page .font-headline {
-  font-family: "Mulish", ui-sans-serif, system-ui, sans-serif;
-}
-.reference-page .rounded-sm { border-radius: 6px; }
-.reference-page .rounded:not([class*="rounded-"]) { border-radius: 10px; }
-.reference-page .rounded-md { border-radius: 14px; }
-.reference-page .rounded-lg { border-radius: 18px; }
-.reference-page .rounded-xl { border-radius: 22px; }
 @media (prefers-reduced-transparency: reduce) {
   :root,
   .dark {
@@ -236,75 +273,6 @@
   }
 }
 
-/* shadcn semantic tokens mapped onto the AFD palette. */
-:root {
-  --radius: 0.75rem;
-  --background: #f6f9fa;
-  --foreground: #10242f;
-  --card: #ffffff;
-  --card-foreground: #10242f;
-  --popover: #ffffff;
-  --popover-foreground: #10242f;
-  --primary: #1f6f8b;
-  --primary-foreground: #ffffff;
-  --secondary: #eaf1f4;
-  --secondary-foreground: #10242f;
-  --muted: #eaf1f4;
-  --muted-foreground: #566872;
-  --accent: #eaf1f4;
-  --accent-foreground: #10242f;
-  --destructive: #c8261b;
-  --border: rgba(16, 36, 47, 0.12);
-  --input: rgba(16, 36, 47, 0.2);
-  --ring: #1f6f8b;
-  --chart-1: #1f6f8b;
-  --chart-2: #566872;
-  --chart-3: #10242f;
-  --chart-4: #8fb4c3;
-  --chart-5: #c9d8de;
-  --sidebar: #f6f9fa;
-  --sidebar-foreground: #10242f;
-  --sidebar-primary: #1f6f8b;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #eaf1f4;
-  --sidebar-accent-foreground: #10242f;
-  --sidebar-border: rgba(16, 36, 47, 0.12);
-  --sidebar-ring: #1f6f8b;
-}
-
-.dark {
-  --background: #0b1a22;
-  --foreground: #eaf1f4;
-  --card: #10242f;
-  --card-foreground: #eaf1f4;
-  --popover: #10242f;
-  --popover-foreground: #eaf1f4;
-  --primary: #5fb3cf;
-  --primary-foreground: #0b1a22;
-  --secondary: #1a3441;
-  --secondary-foreground: #eaf1f4;
-  --muted: #1a3441;
-  --muted-foreground: #a9bac2;
-  --accent: #1a3441;
-  --accent-foreground: #eaf1f4;
-  --destructive: #ef6b60;
-  --border: rgba(234, 241, 244, 0.14);
-  --input: rgba(234, 241, 244, 0.2);
-  --ring: #5fb3cf;
-  --chart-1: #5fb3cf;
-  --chart-2: #a9bac2;
-  --chart-3: #eaf1f4;
-  --chart-4: #3d7f97;
-  --chart-5: #24475a;
-  --sidebar: #10242f;
-  --sidebar-foreground: #eaf1f4;
-  --sidebar-primary: #5fb3cf;
-  --sidebar-primary-foreground: #0b1a22;
-  --sidebar-accent: #1a3441;
-  --sidebar-accent-foreground: #eaf1f4;
-  --sidebar-border: rgba(234, 241, 244, 0.14);
-  --sidebar-ring: #5fb3cf;
-}
 
 @layer base {
   * {
@@ -323,9 +291,17 @@
   }
   /* DESIGN.md §11: visible focus ring, 2 px Water outline with offset. */
   :focus-visible {
-    outline: 2px solid var(--water);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+/* ---------- Floating control surface ---------- */
+/* Solid surface for anything floating over a map: visible edge and shadow so it never blends in. */
+@utility surface-float {
+  background-color: var(--float);
+  border: 1px solid var(--float-border);
+  box-shadow: var(--shadow-float);
 }
 
 /* ---------- Glass panel (DESIGN.md §6) ---------- */
@@ -333,9 +309,9 @@
   background: var(--glass);
   -webkit-backdrop-filter: blur(var(--glass-blur));
   backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  box-shadow: 0 6px 24px rgb(16 36 47 / 0.12);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--foreground) 12%, transparent);
 }
 /* Stronger glass for text-heavy panels (DESIGN.md §3 contrast rules). */
 .glass.glass-strong {
@@ -348,7 +324,7 @@
 }
 @keyframes afd-live-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
   }
   100% {
     box-shadow: 0 0 0 8px transparent;
@@ -373,7 +349,6 @@
 /* ---------- World map ---------- */
 
 :root {
-  --brand: var(--primary);
   --map-bg: oklch(0.985 0 0);
   --map-land: oklch(0.9 0 0);
   --map-border: oklch(1 0 0);
@@ -381,7 +356,6 @@
 }
 
 .dark {
-  --brand: var(--primary);
   --map-bg: oklch(0.18 0 0);
   --map-land: oklch(0.32 0 0);
   --map-border: oklch(0.2 0 0);
@@ -542,7 +516,7 @@
 }
 /* Keyboard focus is shown on the visual thumb instead of a box round the input. */
 .timeline:has(.timeline-range:focus-visible) .timeline-thumb {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 /* ---------- Full-bleed map pages (/live) ---------- */

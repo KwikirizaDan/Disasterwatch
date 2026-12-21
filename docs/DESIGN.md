@@ -20,61 +20,41 @@ Visual system for AFD. The brief pins the direction: a full-screen map as the pa
 
 ## 3. Color tokens
 
-Base palette (named, 4 to 6 values):
+All colours live in `frontend/app/globals.css`, in three layers. Change colours only there.
 
-| Name | Hex | Use |
+1. **Palette** (`--palette-*`): the only raw colour values, for example `--palette-green-700: #006b2c`.
+2. **Semantic tokens**: the standard shadcn set (`--background`, `--foreground`, `--card`, `--popover`, `--primary`, `--secondary`, `--muted`, `--accent`, `--destructive`, `--border`, `--input`, `--ring`, `--chart-1..5`, `--sidebar-*`), each with a `-foreground` pair, plus AFD extensions named the same way: `--inverse`, `--success`, `--info`, `--unverified`, `--float` / `--float-border` / `--shadow-float`, `--glass*` and the hazard severities. Light values are on `:root`, dark values on `.dark`. Each points at a palette value.
+3. **Aliases**: legacy names (`ink`, `water`, `mist`, `ash`, `line`, `ok`, `est`, `unv`, `brand`) resolve to semantic tokens so older code keeps working. New code uses the semantic names.
+
+In components, use the Tailwind utilities generated from the semantic tokens (`bg-primary text-primary-foreground`, `bg-card`, `text-muted-foreground`, `border-border`, `bg-inverse text-inverse-foreground`) and the `surface-float` utility for controls floating over a map. Never put hex values in components. shadcn components added with the CLI pick the tokens up automatically.
+
+To retheme: change a palette value, or point a semantic token at a different palette value.
+
+Brand (light theme):
+
+| Token | Palette | Hex | Use |
+|---|---|---|---|
+| `--primary` | green-700 | `#006B2C` | Primary actions, links, focus ring, selected states |
+| `--background` | neutral-25 | `#F4FCF0` | Page background |
+| `--card` / `--popover` | neutral-0 | `#FFFFFF` | Surfaces, menus |
+| `--muted` | neutral-50 | `#EFF6EA` | Tinted surfaces, inputs |
+| `--foreground` / `--inverse` | neutral-900 | `#171D16` | Text; dark pills and buttons |
+| `--muted-foreground` | neutral-700 | `#3E4A3D` | Secondary text |
+| `--border` | neutral-400 | `#BDCABA` | Dividers, borders |
+
+Status colors (semantic only, same in light and dark):
+
+| Meaning | Token | Hex |
 |---|---|---|
-| Lake Ink | `#10242F` | Primary text, dial face, dark surfaces |
-| Water | `#1F6F8B` | Primary actions, links, selected states |
-| Mist | `#EAF1F4` | Light surfaces, panel tint |
-| Ash | `#566872` | Secondary text (checked for contrast on glass) |
-| Glass | `rgba(255,255,255,0.74)` | Panel background over the map |
-| Line | `rgba(16,36,47,0.12)` | Dividers, borders |
+| Watch | `--sev-watch` | `#E3B505` |
+| Warning | `--sev-warning` | `#E8710A` |
+| Critical | `--sev-critical` | `#C8261B` |
+| Confirmed or verified | `--success` | `#1B7F4B` |
+| Estimated | `--info` | `#1F6F8B` |
+| Unverified | `--unverified` | `#6B7280` |
 
-Status colors (semantic only):
+Glass falls back to a solid surface when `backdrop-filter` is unsupported or the user prefers reduced transparency.
 
-| Meaning | Hex |
-|---|---|
-| Watch | `#E3B505` |
-| Warning | `#E8710A` |
-| Critical | `#C8261B` |
-| Confirmed or verified | `#1B7F4B` |
-| Estimated | `#1F6F8B` |
-| Unverified | `#6B7280` |
-
-```css
-:root {
-  --ink: #10242F;
-  --water: #1F6F8B;
-  --mist: #EAF1F4;
-  --ash: #566872;
-  --line: rgba(16, 36, 47, 0.12);
-
-  --glass: rgba(255, 255, 255, 0.74);
-  --glass-solid: #F6F9FA;
-  --glass-blur: 18px;
-
-  --sev-watch: #E3B505;
-  --sev-warning: #E8710A;
-  --sev-critical: #C8261B;
-  --ok: #1B7F4B;
-  --est: #1F6F8B;
-  --unv: #6B7280;
-
-  --radius-panel: 20px;
-  --radius-control: 12px;
-  --radius-chip: 999px;
-}
-
-@supports not (backdrop-filter: blur(1px)) {
-  :root { --glass: var(--glass-solid); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root { --glass: var(--glass-solid); }
-}
-```
-
-Dark mode: Lake Ink glass (`rgba(16,36,47,0.78)`) with light text, and Mapbox Dark style. Ship after MVP, but keep tokens ready.
 
 Contrast rules: text over glass must reach 4.5:1 against the lightest and darkest map areas behind it. Use a slightly stronger glass (0.82) for text-heavy panels. Never place severity colors as text on severity-colored backgrounds.
 

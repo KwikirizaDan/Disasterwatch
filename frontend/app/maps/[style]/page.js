@@ -28,7 +28,7 @@ export default async function MapStylePage({ params }) {
     <>
       <SiteHeader active="Data & Maps" />
       <main id="main" className="flex w-full flex-col gap-4 pb-10">
-        <div className="flex flex-wrap items-end justify-between gap-3 px-4 pt-6 lg:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3 px-4 lg:px-6">
           <div>
             <Link
               href="/maps"

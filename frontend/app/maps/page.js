@@ -11,7 +11,7 @@ export default function MapsPage() {
   return (
     <>
       <SiteHeader active="Data & Maps" />
-      <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 lg:px-6">
+      <main id="main" className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-8 lg:px-6">
         <header className="max-w-2xl">
           <h1 className="text-2xl font-semibold tracking-tight">Maps</h1>
           <p className="mt-1 text-sm text-muted-foreground">
