@@ -12,12 +12,13 @@ import { CURRENT_SITUATION } from "@/features/alerts/situation";
 import { SEVERITY } from "@/lib/vocab";
 
 /**
- * Header links. Items without `roles` are public. Items with `roles` show only to a signed-in
+ * Header links. The home page (/) is reached from the logo, so no tab is active there.
+ * Items without `roles` are public. Items with `roles` show only to a signed-in
  * user with one of those roles. This only hides links: the pages and the API still enforce access.
  */
 const section = (href) => (p) => p === href || p.startsWith(`${href}/`);
 const NAV = [
-  { label: "Dashboard", href: "/", match: (p) => p === "/" },
+  { label: "Dashboard", href: "/dashboard", match: section("/dashboard") },
   { label: "Disputed Items", href: "/disputed-items", match: section("/disputed-items") },
   { label: "Action Plan", href: "/action-plan", match: section("/action-plan") },
   { label: "Documents", href: "/documents", match: section("/documents") },

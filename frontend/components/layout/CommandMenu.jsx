@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   BellRing,
   FileText,
+  Home,
   Flag,
   Info,
   LayoutDashboard,
@@ -34,7 +35,8 @@ const ACTIONS = [
 ];
 
 const PAGES = [
-  { label: "Dashboard", href: "/", icon: LayoutDashboard },
+  { label: "Home", href: "/", icon: Home },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "Disputed items", href: "/disputed-items", icon: Flag },
   { label: "Action plan", href: "/action-plan", icon: ListChecks },
   { label: "Documents", href: "/documents", icon: FileText },

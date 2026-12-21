@@ -29,13 +29,13 @@ function IconButton({ label, children, ...props }) {
   );
 }
 
-/** Public entry page: a full-screen flood risk map with the global header floating over it. */
+/** Home page (/): a full-screen flood risk map with the global header floating over it. */
 export default function RiskDashboard() {
   const [map, setMap] = useState(null);
 
   return (
     <div className="relative flex min-h-dvh flex-col gap-3 p-3 md:block md:h-dvh md:overflow-hidden md:p-0">
-      <h1 className="sr-only">Action For Disaster dashboard</h1>
+      <h1 className="sr-only">Action For Disaster: live flood risk</h1>
 
       {/* Map: full-bleed background on desktop, a tall block on phones. */}
       <div className="relative h-[70vh] overflow-hidden rounded-[var(--radius-panel)] md:absolute md:inset-0 md:h-auto md:rounded-none">
