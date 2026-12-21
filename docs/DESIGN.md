@@ -35,12 +35,16 @@ Brand (light theme):
 | Token | Palette | Hex | Use |
 |---|---|---|---|
 | `--primary` | green-700 | `#006B2C` | Primary actions, links, focus ring, selected states |
-| `--background` | neutral-25 | `#F4FCF0` | Page background |
+| `--background` | neutral-25 | `#F6F8FA` | Page background: cool grey, only slightly darker than cards |
 | `--card` / `--popover` | neutral-0 | `#FFFFFF` | Surfaces, menus |
-| `--muted` | neutral-50 | `#EFF6EA` | Tinted surfaces, inputs |
-| `--foreground` / `--inverse` | neutral-900 | `#171D16` | Text; dark pills and buttons |
-| `--muted-foreground` | neutral-700 | `#3E4A3D` | Secondary text |
-| `--border` | neutral-400 | `#BDCABA` | Dividers, borders |
+| `--muted` | neutral-50 | `#F1F3F6` | Tinted surfaces, inputs |
+| `--foreground` | neutral-900 | `#1A1D29` | Text |
+| `--muted-foreground` | neutral-500 | `#6B7280` | Secondary text (4.6:1 on the page) |
+| `--border` | neutral-100 + 4% green | `#ECEEF2` tinted | Dividers, borders: barely there |
+
+Shadows: soft, wide blur, very low opacity. `shadow-card` for panels and cards, `shadow-pop` for menus, dialogs and controls floating over a map (`surface-float` uses it), `shadow-action-bar` for bars pinned to the bottom edge. Dark mode uses the ink ramp (`#0F1115` page, `#171A21` cards, `#1C2029` popovers) with stronger shadows.
+
+Radius: one small radius (`--radius: 0.25rem`, Tailwind `rounded-sm`) for every panel, control, chip and button. All `rounded-*` steps and `--radius-panel/-control/-chip` resolve to it, so changing `--radius` re-rounds the whole UI. Only dots, avatars, icon badges and slider thumbs stay fully round.
 
 Status colors (semantic only, same in light and dark):
 

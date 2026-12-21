@@ -40,7 +40,7 @@ function TideTab({ href, label, active }) {
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`afd-tide group relative isolate block overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${FOCUS} ${
+      className={`afd-tide group relative isolate block overflow-hidden whitespace-nowrap rounded-sm px-4 py-2 text-sm font-semibold ${FOCUS} ${
         active ? "afd-tide-on text-primary-foreground" : "text-foreground"
       }`}
     >
@@ -61,7 +61,7 @@ function HeaderIcon({ label, href, dot, children }) {
       href={href}
       aria-label={label}
       title={label}
-      className={`surface-float relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted ${FOCUS}`}
+      className={`surface-float relative flex size-11 items-center justify-center rounded-sm text-foreground transition-colors hover:bg-muted ${FOCUS}`}
     >
       {children}
       {dot && <span className="absolute right-2 top-2 size-2.5 rounded-full ring-2 ring-[var(--float)]" style={{ backgroundColor: dot }} aria-hidden />}
@@ -99,7 +99,7 @@ export default function GlobalHeader({ framed = false, compact = false }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Logo compact={compact} />
-          <nav aria-label="Primary" className="surface-float flex min-w-0 max-w-full items-center rounded-full p-1">
+          <nav aria-label="Primary" className="surface-float flex min-w-0 max-w-full items-center rounded-sm p-1">
             <ul className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
               {links.map((item) => (
                 <li key={item.href}>
@@ -117,7 +117,7 @@ export default function GlobalHeader({ framed = false, compact = false }) {
           <Link
             href="/report"
             aria-label="Report an incident"
-            className={`surface-float group flex h-11 items-center gap-2 rounded-full pl-2 pr-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted ${FOCUS}`}
+            className={`surface-float group flex h-11 items-center gap-2 rounded-sm pl-2 pr-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted ${FOCUS}`}
           >
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <MoveUpRight

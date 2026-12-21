@@ -105,7 +105,7 @@ export default function DisasterDetails({ disaster }) {
           <div className="glass glass-strong p-4">
             <TimeDial steps={disaster.snapshots} value={selectedTime} onChange={setSelectedTime} label="Disaster timeline" />
           </div>
-          <div role="tablist" aria-label="Disaster sections" className="mt-4 grid grid-cols-4 rounded-full border bg-card p-1">
+          <div role="tablist" aria-label="Disaster sections" className="mt-4 grid grid-cols-4 rounded-sm border bg-card p-1">
             {TABS.map((t) => (
               <button
                 key={t.id}
@@ -113,7 +113,7 @@ export default function DisasterDetails({ disaster }) {
                 role="tab"
                 aria-selected={tab === t.id}
                 onClick={() => setTab(t.id)}
-                className={`min-h-11 rounded-full text-sm font-medium ${tab === t.id ? "bg-ink text-white dark:bg-mist dark:text-foreground" : "text-muted-foreground"}`}
+                className={`min-h-11 rounded-sm text-sm font-medium ${tab === t.id ? "bg-ink text-white dark:bg-mist dark:text-foreground" : "text-muted-foreground"}`}
               >
                 {t.label}
               </button>

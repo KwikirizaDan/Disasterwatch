@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
   <title id="title">Action For Disaster</title>
-  <rect width="48" height="48" rx="14" fill="#006B2C"/>
+  <rect width="48" height="48" rx="6" fill="#006B2C"/>
   <path d="M24 40.5 14.6 27.1A11.5 11.5 0 1 1 33.4 27.1Z" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="24" cy="20.5" r="6" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.8"/>
   <circle cx="24" cy="20.5" r="2.4" fill="#FFFFFF"/>

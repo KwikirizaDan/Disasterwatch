@@ -8,7 +8,7 @@ import Link from "next/link";
 export function LogoMark({ className = "h-11 w-11" }) {
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden focusable="false">
-      <rect width="48" height="48" rx="14" fill="var(--primary)" />
+      <rect width="48" height="48" rx="6" fill="var(--primary)" />
       {/* Pin outline: the outer risk contour. */}
       <path
         d="M24 40.5 14.6 27.1A11.5 11.5 0 1 1 33.4 27.1Z"
@@ -41,7 +41,7 @@ export default function Logo({ compact = false }) {
       href="/"
       aria-label="Action For Disaster, home"
       title="Action For Disaster"
-      className="flex shrink-0 items-center rounded-[14px] shadow-[var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="flex shrink-0 items-center rounded-sm shadow-[var(--shadow-float)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <LogoMark
         className={`h-11 w-11 transition-transform duration-300 ease-in motion-reduce:transition-none ${compact ? "scale-90" : ""}`}

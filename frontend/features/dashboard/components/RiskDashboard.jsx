@@ -21,7 +21,7 @@ function IconButton({ label, children, ...props }) {
       type="button"
       aria-label={label}
       title={label}
-      className={`flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${FLOAT}`}
+      className={`flex size-11 items-center justify-center rounded-sm text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${FLOAT}`}
       {...props}
     >
       {children}
@@ -58,7 +58,7 @@ export default function RiskDashboard() {
 
       {/* Map controls, bottom-right. */}
       <div className="absolute right-6 top-[62vh] z-[500] hidden flex-col gap-2 md:right-4 md:top-auto md:bottom-4 md:flex">
-        <Link href="/maps" aria-label="Map layers" title="Map layers" className={`flex size-11 items-center justify-center rounded-full text-foreground hover:bg-muted ${FLOAT}`}>
+        <Link href="/maps" aria-label="Map layers" title="Map layers" className={`flex size-11 items-center justify-center rounded-sm text-foreground hover:bg-muted ${FLOAT}`}>
           <Layers className="h-4 w-4" aria-hidden />
         </Link>
         <IconButton label="Back to Kampala" onClick={() => map?.setView(RISK_CENTER, 12)}>

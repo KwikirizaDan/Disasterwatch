@@ -70,17 +70,23 @@
   --color-est: var(--info);
   --color-unv: var(--unverified);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* One small radius everywhere: every rounded-* step resolves to --radius. */
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
   --radius-panel: var(--radius-panel);
   --radius-control: var(--radius-control);
   --radius-chip: var(--radius-chip);
   --shadow-float: var(--shadow-float);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+  --shadow-popover: var(--shadow-pop);
+  --shadow-menu: var(--shadow-pop);
+  --shadow-action-bar: var(--shadow-action-bar);
 }
 
 /* DESIGN.md §4 type scale (16 px base). text-xs never goes below 13 px. */
@@ -116,16 +122,24 @@
   --palette-sage-600: #406c46;
   --palette-sage-200: #baecbc;
 
+  /* Cool neutrals: a page only slightly darker than white cards, near-black text. */
   --palette-neutral-0: #ffffff;
-  --palette-neutral-25: #f4fcf0;
-  --palette-neutral-50: #eff6ea;
-  --palette-neutral-100: #e9f0e5;
-  --palette-neutral-200: #dde5d9;
-  --palette-neutral-400: #bdcaba;
-  --palette-neutral-700: #3e4a3d;
-  --palette-neutral-850: #1f261e;
-  --palette-neutral-900: #171d16;
-  --palette-neutral-950: #0f150f;
+  --palette-neutral-25: #f6f8fa;
+  --palette-neutral-50: #f1f3f6;
+  --palette-neutral-100: #eceef2;
+  --palette-neutral-200: #e4e7ec;
+  --palette-neutral-500: #6b7280;
+  --palette-neutral-900: #1a1d29;
+
+  /* Dark ramp. */
+  --palette-ink-950: #0f1115;
+  --palette-ink-900: #171a21;
+  --palette-ink-850: #1c2029;
+  --palette-ink-800: #1f232c;
+  --palette-ink-700: #252a34;
+  --palette-ink-650: #2c313c;
+  --palette-ink-400: #8b93a3;
+  --palette-ink-100: #e8eaef;
 
   --palette-red-700: #ba1a1a;
   --palette-blue-700: #1f6f8b;
@@ -146,10 +160,10 @@
 
 /* ---------- 2. Semantic tokens: light ---------- */
 :root {
-  --radius: 0.75rem;
-  --radius-panel: 20px;
-  --radius-control: 12px;
-  --radius-chip: 999px;
+  --radius: 0.25rem; /* sm: change this one value to re-round the whole UI */
+  --radius-panel: var(--radius);
+  --radius-control: var(--radius);
+  --radius-chip: var(--radius);
 
   --background: var(--palette-neutral-25);
   --foreground: var(--palette-neutral-900);
@@ -162,13 +176,14 @@
   --secondary: var(--palette-sage-200);
   --secondary-foreground: var(--palette-sage-600);
   --muted: var(--palette-neutral-50);
-  --muted-foreground: var(--palette-neutral-700);
-  --accent: var(--palette-neutral-100);
-  --accent-foreground: var(--palette-neutral-900);
+  --muted-foreground: var(--palette-neutral-500);
+  --accent: color-mix(in oklab, var(--palette-green-700) 10%, white);
+  --accent-foreground: color-mix(in oklab, var(--palette-green-700) 80%, black);
   --destructive: var(--palette-red-700);
   --destructive-foreground: var(--palette-neutral-0);
-  --border: var(--palette-neutral-400);
-  --input: var(--palette-neutral-400);
+  /* Borders barely there: neutral with a 4% brand tint. */
+  --border: color-mix(in oklab, var(--palette-green-700) 4%, var(--palette-neutral-100));
+  --input: var(--palette-neutral-200);
   --ring: var(--palette-green-700);
 
   --chart-1: var(--palette-green-700);
@@ -200,8 +215,14 @@
 
   /* Floating controls over maps (header pills, map buttons, menus). */
   --float: var(--card);
-  --float-border: color-mix(in srgb, var(--foreground) 15%, transparent);
-  --shadow-float: 0 4px 16px color-mix(in srgb, var(--foreground) 18%, transparent);
+  --float-border: var(--border);
+
+  /* Soft shadows: wide blur, very low opacity. Card for panels, pop for menus and anything
+     floating, action-bar for bars pinned to the bottom edge. */
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 8px 24px rgb(16 24 40 / 0.06);
+  --shadow-pop: 0 4px 8px rgb(16 24 40 / 0.06), 0 16px 40px rgb(16 24 40 / 0.1);
+  --shadow-action-bar: 0 -6px 16px rgb(16 24 40 / 0.06);
+  --shadow-float: var(--shadow-pop);
 
   /* Glass panels (DESIGN.md §6). */
   --glass: color-mix(in srgb, var(--card) 74%, transparent);
@@ -223,33 +244,37 @@
 
 /* ---------- 2. Semantic tokens: dark ---------- */
 .dark {
-  --background: var(--palette-neutral-950);
-  --foreground: var(--palette-neutral-200);
-  --card: var(--palette-neutral-900);
-  --card-foreground: var(--palette-neutral-200);
-  --popover: var(--palette-neutral-900);
-  --popover-foreground: var(--palette-neutral-200);
+  --background: var(--palette-ink-950);
+  --foreground: var(--palette-ink-100);
+  --card: var(--palette-ink-900);
+  --card-foreground: var(--palette-ink-100);
+  --popover: var(--palette-ink-850);
+  --popover-foreground: var(--palette-ink-100);
   --primary: var(--palette-green-300);
   --primary-foreground: var(--palette-green-900);
   --secondary: var(--palette-sage-700);
   --secondary-foreground: var(--palette-sage-200);
-  --muted: var(--palette-neutral-850);
-  --muted-foreground: var(--palette-neutral-400);
-  --accent: var(--palette-neutral-850);
-  --accent-foreground: var(--palette-neutral-200);
+  --muted: var(--palette-ink-800);
+  --muted-foreground: var(--palette-ink-400);
+  --accent: color-mix(in oklab, var(--palette-green-300) 18%, var(--palette-ink-900));
+  --accent-foreground: color-mix(in oklab, var(--palette-green-300) 60%, white);
   --destructive: #ffb4ab;
   --destructive-foreground: #690005;
-  --border: color-mix(in srgb, var(--palette-neutral-200) 16%, transparent);
-  --input: color-mix(in srgb, var(--palette-neutral-200) 22%, transparent);
+  --border: var(--palette-ink-700);
+  --input: var(--palette-ink-650);
   --ring: var(--palette-green-300);
 
   --chart-1: var(--palette-green-300);
 
-  --sidebar: var(--palette-neutral-900);
-  --sidebar-foreground: var(--palette-neutral-200);
+  --sidebar: var(--palette-ink-900);
+  --sidebar-foreground: var(--palette-ink-100);
 
-  --inverse: var(--palette-neutral-200);
-  --inverse-foreground: var(--palette-neutral-900);
+  --inverse: var(--palette-ink-100);
+  --inverse-foreground: var(--palette-ink-900);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 4px 8px rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.45);
+  --shadow-action-bar: 0 -6px 16px rgb(0 0 0 / 0.35);
   --info: #5fb3cf;
   --info-foreground: #0b1a22;
 
@@ -311,7 +336,7 @@
   backdrop-filter: blur(var(--glass-blur));
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--foreground) 12%, transparent);
+  box-shadow: var(--shadow-card);
 }
 /* Stronger glass for text-heavy panels (DESIGN.md §3 contrast rules). */
 .glass.glass-strong {

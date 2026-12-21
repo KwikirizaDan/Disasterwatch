@@ -32,7 +32,7 @@ export default function StatsCard({ disaster, selectedTime }) {
           Trend analysis
           <span className="block text-xs font-normal text-muted-foreground">{disaster.title}</span>
         </h2>
-        <div role="tablist" aria-label="Chart range" className="flex rounded-full border bg-card p-0.5">
+        <div role="tablist" aria-label="Chart range" className="flex rounded-sm border bg-card p-0.5">
           {RANGES.map((r) => (
             <button
               key={r.id}
@@ -40,7 +40,7 @@ export default function StatsCard({ disaster, selectedTime }) {
               role="tab"
               aria-selected={range === r.id}
               onClick={() => setRange(r.id)}
-              className={`min-h-9 rounded-full px-3 text-xs font-medium ${range === r.id ? "bg-ink text-white dark:bg-mist dark:text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              className={`min-h-9 rounded-sm px-3 text-xs font-medium ${range === r.id ? "bg-ink text-white dark:bg-mist dark:text-foreground" : "text-muted-foreground hover:text-foreground"}`}
             >
               {r.label}
             </button>

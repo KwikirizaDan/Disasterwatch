@@ -66,7 +66,7 @@ export default function SiteHeader({ active, floating = false }) {
       </a>
       <div
         data-docked={docked || undefined}
-        className={`pointer-events-auto rounded-[1.75rem] border p-1.5 transition-[transform,background-color,border-color,box-shadow,opacity] duration-300 ease-in motion-reduce:transition-none ${
+        className={`pointer-events-auto rounded-sm border p-1.5 transition-[transform,background-color,border-color,box-shadow,opacity] duration-300 ease-in motion-reduce:transition-none ${
           docked
             ? "border-float-border bg-float/75 shadow-float backdrop-blur-xl backdrop-saturate-150"
             : "border-transparent bg-transparent shadow-none"

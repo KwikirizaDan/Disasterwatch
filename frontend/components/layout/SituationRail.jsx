@@ -24,10 +24,10 @@ export default function SituationRail({ situation = CURRENT_SITUATION }) {
   return (
     <Link
       href={situation.href}
-      className="surface-float group flex min-h-10 w-full items-center gap-3 overflow-hidden rounded-full py-1 pl-1 pr-4 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="surface-float group flex min-h-10 w-full items-center gap-3 overflow-hidden rounded-sm py-1 pl-1 pr-4 text-sm transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
     >
       <span
-        className="flex shrink-0 items-center gap-2 rounded-full px-3 py-1 font-semibold text-foreground"
+        className="flex shrink-0 items-center gap-2 rounded-sm px-3 py-1 font-semibold text-foreground"
         style={{ backgroundColor: `color-mix(in srgb, ${sev.color} 22%, transparent)` }}
       >
         {urgent ? (
@@ -42,7 +42,7 @@ export default function SituationRail({ situation = CURRENT_SITUATION }) {
         <RelativeTime iso={situation.updatedAt} prefix="Updated " />
       </span>
       {situation.sample && (
-        <span className="hidden shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground sm:inline">Sample data</span>
+        <span className="hidden shrink-0 rounded-sm border px-2 py-0.5 text-xs text-muted-foreground sm:inline">Sample data</span>
       )}
       <span className="shrink-0 font-semibold text-primary group-hover:underline">See alerts</span>
     </Link>

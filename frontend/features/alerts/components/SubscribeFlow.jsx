@@ -135,9 +135,9 @@ export default function SubscribeFlow() {
           {places.length > 0 && (
             <ul className="flex flex-wrap gap-2" aria-label="Chosen places">
               {places.map((p) => (
-                <li key={p} className="flex items-center gap-1 rounded-full border bg-card py-1 pl-3 pr-1 text-sm">
+                <li key={p} className="flex items-center gap-1 rounded-sm border bg-card py-1 pl-3 pr-1 text-sm">
                   {p}
-                  <button type="button" aria-label={`Remove ${p}`} onClick={() => setPlaces(places.filter((x) => x !== p))} className="flex size-8 items-center justify-center rounded-full hover:bg-muted">
+                  <button type="button" aria-label={`Remove ${p}`} onClick={() => setPlaces(places.filter((x) => x !== p))} className="flex size-8 items-center justify-center rounded-sm hover:bg-muted">
                     <X className="h-4 w-4" aria-hidden />
                   </button>
                 </li>

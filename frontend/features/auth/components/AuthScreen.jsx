@@ -22,7 +22,7 @@ export default function AuthScreen({ title, subtitle, children, footer }) {
         </svg>
       </div>
       <main id="main" className="relative z-10 flex w-full max-w-md flex-col items-center">
-        <section className="flex w-full flex-col gap-6 rounded-[var(--radius-panel)] border border-border bg-card p-8 text-card-foreground shadow-xl">
+        <section className="flex w-full flex-col gap-6 rounded-[var(--radius-panel)] border border-border bg-card p-8 text-card-foreground shadow-pop">
           <header className="flex flex-col gap-1 text-center">
             <h1 className="font-display text-xl font-semibold">{title}</h1>
             <p className="text-sm text-muted-foreground">{subtitle}</p>
@@ -56,7 +56,7 @@ export function PasswordField({ id, value, onChange, placeholder, autoComplete, 
         type="button"
         aria-label={shown ? "Hide password" : "Show password"}
         onClick={() => setShown((s) => !s)}
-        className="absolute right-2.5 rounded-full p-1 text-muted-foreground hover:text-foreground"
+        className="absolute right-2.5 rounded-sm p-1 text-muted-foreground hover:text-foreground"
       >
         <Icon className="h-[18px] w-[18px]" aria-hidden />
       </button>
@@ -70,7 +70,7 @@ export function SubmitButton({ busy, children }) {
     <button
       type="submit"
       disabled={busy}
-      className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 ease-in hover:bg-primary/90 disabled:opacity-70"
+      className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 ease-in hover:bg-primary/90 disabled:opacity-70"
     >
       {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
       {children}

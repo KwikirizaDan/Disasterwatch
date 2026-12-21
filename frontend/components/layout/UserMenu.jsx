@@ -80,7 +80,7 @@ export default function UserMenu() {
         aria-controls={panelId}
         aria-label={isAuthenticated ? `Account menu for ${name}` : "Sign in or create an account"}
         onClick={() => setOpen((o) => !o)}
-        className={`group flex h-11 items-center gap-2 rounded-full py-1 pl-1 pr-1 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:pr-3 ${FLOAT} ${open ? "bg-muted" : ""}`}
+        className={`group flex h-11 items-center gap-2 rounded-sm py-1 pl-1 pr-1 text-left transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:pr-3 ${FLOAT} ${open ? "bg-muted" : ""}`}
       >
         <span
           className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
@@ -126,7 +126,7 @@ export default function UserMenu() {
                 <p className="truncate text-sm font-semibold">{name}</p>
                 {user?.email && user.email !== name && <p className="truncate text-xs text-muted-foreground">{user.email}</p>}
                 {role && (
-                  <span className="mt-1 inline-block rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-secondary-foreground">
+                  <span className="mt-1 inline-block rounded-sm bg-secondary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-secondary-foreground">
                     {role}
                   </span>
                 )}
@@ -167,14 +167,14 @@ export default function UserMenu() {
             </p>
             <Link
               href="/login"
-              className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring "
+              className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring "
             >
               <LogIn className="h-4 w-4" aria-hidden />
               Sign in
             </Link>
             <Link
               href="/register"
-              className="flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="flex min-h-11 items-center justify-center gap-2 rounded-sm border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <UserPlus className="h-4 w-4" aria-hidden />
               Create account

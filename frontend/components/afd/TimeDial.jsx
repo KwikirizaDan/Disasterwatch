@@ -105,7 +105,7 @@ export default function TimeDial({ steps, value, onChange, label = "Time", class
           type="button"
           onClick={() => onChange("live")}
           aria-pressed={live}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
+          className={`inline-flex min-h-11 items-center gap-2 rounded-sm border px-4 text-sm font-semibold transition-colors ${
             live ? "bg-ink text-white dark:bg-mist dark:text-foreground" : "bg-card hover:bg-muted"
           }`}
         >

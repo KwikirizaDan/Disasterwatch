@@ -175,7 +175,7 @@ export default function LiveDashboard({ disasters = DISASTERS }) {
               </h2>
               <TrendChart series={monitoring} markerAt={snap.at} label={`Displaced and homeless people, ${disaster.title}`} height={96} />
               <div className="mt-auto flex items-center gap-2 rounded-[var(--radius-control)] bg-ink p-3 text-white">
-                <button type="button" onClick={() => go(-1)} aria-label="Previous disaster" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
+                <button type="button" onClick={() => go(-1)} aria-label="Previous disaster" className="flex size-11 shrink-0 items-center justify-center rounded-sm hover:bg-white/10">
                   <ChevronLeft className="h-5 w-5" aria-hidden />
                 </button>
                 <Link href={`/d/${disaster.slug}`} className="min-w-0 flex-1 rounded-sm">
@@ -188,7 +188,7 @@ export default function LiveDashboard({ disasters = DISASTERS }) {
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden />
                   </p>
                 </Link>
-                <button type="button" onClick={() => go(1)} aria-label="Next disaster" className="flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-white/10">
+                <button type="button" onClick={() => go(1)} aria-label="Next disaster" className="flex size-11 shrink-0 items-center justify-center rounded-sm hover:bg-white/10">
                   <ChevronRight className="h-5 w-5" aria-hidden />
                 </button>
               </div>

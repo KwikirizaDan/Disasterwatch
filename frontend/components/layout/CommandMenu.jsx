@@ -82,7 +82,7 @@ export default function CommandMenu() {
         onClick={() => setOpen(true)}
         aria-label="Search or jump to a page"
         aria-keyshortcuts="Control+K Meta+K"
-        className="surface-float flex h-11 items-center gap-2 rounded-full pl-3 pr-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        className="surface-float flex h-11 items-center gap-2 rounded-sm pl-3 pr-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
         <Search className="h-4 w-4 text-foreground" aria-hidden />
         <span className="hidden 2xl:inline">Search or jump</span>

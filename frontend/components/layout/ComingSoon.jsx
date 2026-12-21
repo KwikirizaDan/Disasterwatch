@@ -9,7 +9,7 @@ import PageShell from "./PageShell";
 export default function ComingSoon({ title, description }) {
   return (
     <PageShell title={title} description={description} width="narrow">
-      <section className="flex flex-col items-start gap-3 rounded-[var(--radius-panel)] border border-dashed bg-card p-6">
+      <section className="flex flex-col items-start gap-3 rounded-[var(--radius-panel)] border bg-card p-6 shadow-card">
         <span className="flex size-10 items-center justify-center rounded-full bg-secondary text-secondary-foreground" aria-hidden>
           <Construction className="h-5 w-5" strokeWidth={1.75} />
         </span>
@@ -19,7 +19,7 @@ export default function ComingSoon({ title, description }) {
         </p>
         <Link
           href="/"
-          className="mt-1 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="mt-1 inline-flex min-h-11 items-center rounded-sm bg-primary px-5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
         >
           Go to the home page
         </Link>

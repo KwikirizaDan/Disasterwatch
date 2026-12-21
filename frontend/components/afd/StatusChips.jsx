@@ -5,7 +5,7 @@
  */
 import { DISASTER_STATUS, HAZARD_BY_ID, SEVERITY, VERIFICATION } from "@/lib/vocab";
 
-const chip = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border bg-card px-2.5 py-0.5 text-xs font-medium text-foreground";
+const chip = "inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm border bg-card px-2.5 py-0.5 text-xs font-medium text-foreground";
 
 export function StatusPill({ status, className = "" }) {
   const s = DISASTER_STATUS[status] ?? DISASTER_STATUS.unverified;

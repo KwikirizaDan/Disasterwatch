@@ -132,7 +132,7 @@ export default function ReportForm({ disasterSlug }) {
           {HAZARDS.map(({ id, label, icon: Icon }) => (
             <label key={id} className="cursor-pointer">
               <input type="radio" name="hazard" value={id} checked={hazard === id} onChange={() => setHazard(id)} className="peer sr-only" />
-              <span className="flex min-h-11 items-center gap-2 rounded-full border bg-card px-4 text-sm font-medium peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-water dark:peer-checked:bg-mist dark:peer-checked:text-foreground">
+              <span className="flex min-h-11 items-center gap-2 rounded-sm border bg-card px-4 text-sm font-medium peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-water dark:peer-checked:bg-mist dark:peer-checked:text-foreground">
                 <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                 {label}
               </span>
