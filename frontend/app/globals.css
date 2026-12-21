@@ -534,3 +534,52 @@
     bottom: calc(var(--afd-cards-h, 0px) + 5rem);
   }
 }
+
+/* ---------- Header tide tabs (components/layout/GlobalHeader.jsx) ---------- */
+/* The water layer sits below the tab. Hover raises a shallow tide; the current page's tab
+   floods once when the page opens. The crest drifts so the surface reads as water. */
+.afd-tide-water {
+  /* Parked below the tab with its crest (6px) hidden too. */
+  transform: translateY(calc(100% + 8px));
+  transition: transform 300ms ease-in;
+}
+.afd-tide:hover .afd-tide-water {
+  transform: translateY(68%);
+}
+.afd-tide.afd-tide-on .afd-tide-water {
+  transform: translateY(0);
+  animation: afd-tide-rise 700ms ease-in both;
+}
+.afd-tide.afd-tide-on {
+  animation: afd-tide-ink 700ms ease-in both;
+}
+.afd-tide-crest {
+  animation: afd-tide-drift 2.4s linear infinite;
+}
+@keyframes afd-tide-rise {
+  from {
+    transform: translateY(calc(100% + 8px));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes afd-tide-ink {
+  0%,
+  45% {
+    color: var(--foreground);
+  }
+  100% {
+    color: var(--primary-foreground);
+  }
+}
+@keyframes afd-tide-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .afd-tide-crest {
+    animation: none;
+  }
+}

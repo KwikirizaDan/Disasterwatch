@@ -2,10 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Search, Settings, SlidersHorizontal } from "lucide-react";
+import { Bell, MoveUpRight } from "lucide-react";
+import CommandMenu from "@/components/layout/CommandMenu";
 import Logo from "@/components/layout/Logo";
+import SituationRail, { situationTitle } from "@/components/layout/SituationRail";
 import UserMenu from "@/components/layout/UserMenu";
 import { useAuth } from "@/features/auth/AuthContext";
+import { CURRENT_SITUATION } from "@/features/alerts/situation";
+import { SEVERITY } from "@/lib/vocab";
 
 /**
  * Header links. Items without `roles` are public. Items with `roles` show only to a signed-in
@@ -19,90 +23,117 @@ const NAV = [
   { label: "Documents", href: "/documents", match: section("/documents") },
   { label: "Research", href: "/research", match: section("/research") },
   { label: "About Us", href: "/about", match: section("/about") },
-  { label: "Report", href: "/reporter", roles: ["reporter"], match: (p) => p.startsWith("/reporter") },
-  { label: "Admin", href: "/admin", roles: ["admin"], match: (p) => p.startsWith("/admin") },
+  { label: "My reports", href: "/reporter", roles: ["reporter"], match: section("/reporter") },
+  { label: "Admin", href: "/admin", roles: ["admin"], match: section("/admin") },
 ];
 
-/** Floating control surface: the surface-float utility in app/globals.css. */
-const FLOAT = "surface-float";
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
-const PILL = "flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors";
-const PILL_ON = "bg-primary text-primary-foreground";
-const PILL_OFF = "text-foreground hover:bg-muted";
+/**
+ * A nav tab that fills like rising water: the current page's tab floods with the primary colour
+ * when the page opens, and hovering another tab raises a shallow tide. The wave crest is an SVG
+ * that drifts sideways; reduced motion settles everything instantly (globals.css).
+ */
+function TideTab({ href, label, active }) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      className={`afd-tide group relative isolate block overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${FOCUS} ${
+        active ? "afd-tide-on text-primary-foreground" : "text-foreground"
+      }`}
+    >
+      <span aria-hidden className={`afd-tide-water absolute inset-0 -z-10 ${active ? "bg-primary text-primary" : "bg-primary/15 text-primary/15"}`}>
+        <svg className="afd-tide-crest absolute bottom-full left-0 h-1.5 w-[200%]" viewBox="0 0 80 6" preserveAspectRatio="none">
+          <path d="M0 6V3C5 0 10 0 15 3S25 6 30 3 35 0 40 3 45 6 50 3 55 0 60 3 65 6 70 3 75 0 80 3V6Z" fill="currentColor" />
+        </svg>
+      </span>
+      {label}
+    </Link>
+  );
+}
 
-/** Separate floating utility link, matching the reference header. */
-function HeaderIcon({ label, href, children }) {
+/** Round utility link with an optional status dot. */
+function HeaderIcon({ label, href, dot, children }) {
   return (
     <Link
       href={href}
       aria-label={label}
       title={label}
-      className={`flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${FLOAT}`}
+      className={`surface-float relative flex size-11 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted ${FOCUS}`}
     >
       {children}
+      {dot && <span className="absolute right-2 top-2 size-2.5 rounded-full ring-2 ring-[var(--float)]" style={{ backgroundColor: dot }} aria-hidden />}
     </Link>
   );
 }
 
 /**
- * Global project header, modeled on the public home dashboard: brand and navigation on the left,
- * separate search, utility and account controls on the right. Every page shows it, directly or
- * through SiteHeader. `framed` drops its own padding when SiteHeader frames it; `compact` folds the
- * logo tagline for the docked state. Links and the account menu change with sign-in state and role.
+ * The one site header. A situation rail on top states the current risk for the area; below it,
+ * the mark, the tide-fill navigation, a direct "Report" action, alerts and the account menu.
+ * `framed` drops its own padding when SiteHeader frames it; `compact` (header docked on scroll)
+ * folds the rail away and shrinks the mark, and the bell keeps the severity dot.
  */
 export default function GlobalHeader({ framed = false, compact = false }) {
   const pathname = usePathname() || "/";
   const { user, isAuthenticated } = useAuth() ?? {};
   const role = isAuthenticated ? user?.role : null;
-
   const links = NAV.filter((item) => !item.roles || (role && item.roles.includes(role)));
+  const severityColor = (SEVERITY[CURRENT_SITUATION.severity] ?? SEVERITY.watch).color;
 
   return (
-    <header className={`relative z-[500] flex flex-wrap items-center justify-between gap-3 ${framed ? "" : "px-2 pt-2 sm:px-4 md:px-0 md:pt-0"}`}>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3 md:gap-4 lg:flex-nowrap">
-        <div className="shrink-0 rounded-xl [text-shadow:0_0_4px_var(--glass-solid),0_0_10px_var(--glass-solid),0_0_16px_var(--glass-solid)]">
-          <Logo compact={compact} />
+    <header className={`relative z-[500] flex flex-col ${framed ? "" : "px-2 pt-2 sm:px-4 md:px-0 md:pt-0"}`}>
+      {/* Situation rail: folds away when the header docks. */}
+      <div
+        className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-in motion-reduce:transition-none ${
+          compact ? "mb-0 grid-rows-[0fr] opacity-0" : "mb-2 grid-rows-[1fr] opacity-100"
+        }`}
+        inert={compact}
+      >
+        <div className="min-h-0 overflow-hidden p-px">
+          <SituationRail />
         </div>
-        <nav aria-label="Primary" className={`flex min-w-0 max-w-full items-center gap-1 rounded-full p-1 ${FLOAT}`}>
-          <ul className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
-            {links.map((item) => {
-              const active = item.match(pathname);
-              return (
-                <li key={item.href}>
-                  <Link href={item.href} aria-current={active ? "page" : undefined} className={`${PILL} ${active ? PILL_ON : PILL_OFF}`}>
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
       </div>
 
-      <div className="ml-auto flex max-w-full shrink-0 flex-wrap items-center justify-end gap-2">
-        <form role="search" className={`hidden h-11 w-60 items-center gap-2 rounded-full px-3 ${FLOAT} 2xl:flex`}>
-          <Search className="h-4 w-4 shrink-0 text-foreground" aria-hidden />
-          <label className="flex min-w-0 flex-1 items-center">
-            <span className="sr-only">Search places and disasters</span>
-            <input
-              type="search"
-              placeholder="Search..."
-              className="h-9 w-full min-w-0 bg-transparent px-1 text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </label>
-          <button type="button" aria-label="Filter search" className="flex size-8 items-center justify-center rounded-full text-foreground hover:bg-muted">
-            <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden />
-          </button>
-        </form>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3">
+          <Logo compact={compact} />
+          <nav aria-label="Primary" className="surface-float flex min-w-0 max-w-full items-center rounded-full p-1">
+            <ul className="flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]">
+              {links.map((item) => (
+                <li key={item.href}>
+                  <TideTab href={item.href} label={item.label} active={item.match(pathname)} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
-        <HeaderIcon label="Notifications" href="/alerts">
-          <Bell className="h-[18px] w-[18px]" aria-hidden />
-        </HeaderIcon>
-        <HeaderIcon label="Settings" href="/settings">
-          <Settings className="h-[18px] w-[18px]" aria-hidden />
-        </HeaderIcon>
+        <div className="ml-auto flex shrink-0 items-center gap-2">
+          <CommandMenu />
 
-        <UserMenu />
+          {/* The core civic action, always one click away. Orange is reserved for this action cue (BRAND.md). */}
+          <Link
+            href="/report"
+            aria-label="Report an incident"
+            className={`surface-float group flex h-11 items-center gap-2 rounded-full pl-2 pr-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted ${FOCUS}`}
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <MoveUpRight
+                className="h-4 w-4 text-sev-warning transition-transform duration-200 ease-in group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                strokeWidth={2.5}
+                aria-hidden
+              />
+            </span>
+            Report
+          </Link>
+
+          <HeaderIcon label={`Alerts. ${situationTitle()} is active.`} href="/alerts" dot={severityColor}>
+            <Bell className="h-[18px] w-[18px]" aria-hidden />
+          </HeaderIcon>
+
+          <UserMenu />
+        </div>
       </div>
     </header>
   );
