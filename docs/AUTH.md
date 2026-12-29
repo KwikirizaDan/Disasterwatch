@@ -222,7 +222,32 @@ For an optional session (public page with extra data for signed-in users), use `
 Public pages (the entry page, map and disaster pages) never require a session. Only staff, reporter and account areas check one.
 
 
-Use the SuperTokens frontend SDK (`supertokens-auth-react` for prebuilt sign-in UI, or `supertokens-web-js` for a custom UI) with the same `appName`, `apiDomain`, `websiteDomain`, `apiBasePath` and `websiteBasePath` as the backend settings. The SDK adds the session cookies and anti-CSRF headers and refreshes sessions automatically. Call the API with `credentials: "include"`. Do not put tokens in localStorage. The current `frontend/features/auth/AuthContext.jsx` still targets the previous API and must be migrated to the SDK.
+The web app uses `supertokens-web-js` (custom UI, `emailpassword` and `session` recipes), started once in `frontend/features/auth/supertokens.js` with `apiDomain` = `NEXT_PUBLIC_API_URL` and `apiBasePath` = `/auth`. The SDK keeps the session in httpOnly cookies, adds anti-CSRF headers and refreshes sessions for every call to the API domain. Nothing is stored in localStorage.
+
+- `features/auth/AuthContext.jsx`: `login` (email sign-in), `register` (email sign-up, then saves the full name with `PATCH /v1/auth/me`), `logout({ redirectTo })`, `refresh`, and `user`, `isStaff`, `isAdmin` from `GET /v1/auth/me`.
+- `/login` and `/register`: email sign-in and sign-up forms. Errors show inline. A wrong password and an unknown email get the same message. After sign-in the person goes to `?next=` (same-site paths only) or to their home: `/admin` for staff, `/reporter` for reporters, `/dashboard` for everyone else.
+- The header hides what needs an account when signed out (Dashboard tab and palette entry). The sign-in pages also hide the account menu.
+- `ProtectedRoute` sends signed-out people to `/login?next=<page>` and shows a refusal to people without the role. The API enforces the same rules.
+
+Development: the API's defaults allow `http://localhost:3000` and `http://localhost:3001` (`ALLOWED_ORIGINS`), and `SUPERTOKENS_WEBSITE_DOMAIN` defaults to `http://localhost:3001`, where Compose serves the web app.
+
+### Record management (create, read, update, delete)
+
+Roles map to the local `user_profiles.role` values: staff are `admin` and `moderator`. The checks live in `backend/app/dependencies.py` (`StaffUser`, `AdminUser`). The staff console at `/admin` uses these routes, and the profile page at `/profile` uses the `me` routes.
+
+| Resource | Read | Create | Update | Delete |
+|---|---|---|---|---|
+| Events `/v1/events` | public (active only); staff: `GET /v1/staff/events` (all) | staff | staff | admin: archives (`status=archived`, hidden) |
+| Event responders `/v1/events/{id}/assignments`, `/v1/assignments/{id}` | staff; assignees see their own | staff | staff; assignees change only `status` and `completion_notes` | staff |
+| Field reports `/v1/field-reports` | staff | public | staff (+ `/moderation`) | admin: erases the report and reporter details |
+| Districts `/v1/districts` | public | admin | admin | admin: deactivates |
+| Categories `/v1/categories` | public | admin | admin | admin: only when no event uses it (409 otherwise) |
+| Users `/v1/admin/users` | admin | via sign-up | admin: role, active, name | admin: deactivates. Admins cannot demote or deactivate themselves |
+| Own profile `/v1/auth/me` | self | | self: name, organization, locale, timezone. Never role or status | |
+| API keys `/v1/me/api-keys` | self (prefix only) | self: the raw key is returned once; at most 5 active | | self: revokes |
+| Alert subscription `/v1/me/subscription` | self | self | self | self: deletes it and its contact details (payments keep their record) |
+
+Rules: saving an event never broadcasts it; `POST /v1/events/{id}/broadcast` stays a separate admin action. Server-owned fields (verification counts, codes, AI output) are rejected in request bodies. Area scope is not yet enforced: `user_profiles` has no area column, so it needs a migration first.
 
 ### Staff accounts and administration
 

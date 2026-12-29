@@ -2,12 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, Settings, UserPlus, UserRound } from "lucide-react";
-import { useAuth } from "@/features/auth/AuthContext";
-
-/** Where "My dashboard" goes for each role. */
-const HOME_BY_ROLE = { admin: "/admin", reporter: "/reporter" };
+import { homeFor, useAuth } from "@/features/auth/AuthContext";
 
 /** Floating control surface: the surface-float utility in app/globals.css. */
 const FLOAT = "surface-float";
@@ -29,7 +26,6 @@ function initials(text) {
  */
 export default function UserMenu() {
   const { user, isAuthenticated, logout } = useAuth() ?? {};
-  const router = useRouter();
   const pathname = usePathname();
   // The path the menu was opened on: navigating elsewhere closes it without an extra render.
   const [openOn, setOpenOn] = useState(null);
@@ -66,8 +62,7 @@ export default function UserMenu() {
 
   const signOut = async () => {
     setOpen(false);
-    await logout?.();
-    router.push("/");
+    await logout?.({ redirectTo: "/" });
   };
 
   return (
@@ -134,7 +129,7 @@ export default function UserMenu() {
             </div>
             <ul className="mt-2 flex flex-col">
               <li>
-                <Link href={HOME_BY_ROLE[role] || "/dashboard"} className={ITEM}>
+                <Link href={homeFor(user)} className={ITEM}>
                   <LayoutDashboard className="h-4 w-4 text-muted-foreground" aria-hidden />
                   My dashboard
                 </Link>
@@ -170,14 +165,14 @@ export default function UserMenu() {
               className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-sm bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring "
             >
               <LogIn className="h-4 w-4" aria-hidden />
-              Sign in
+              Sign in with email
             </Link>
             <Link
               href="/register"
               className="flex min-h-11 items-center justify-center gap-2 rounded-sm border px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <UserPlus className="h-4 w-4" aria-hidden />
-              Create account
+              Sign up with email
             </Link>
           </div>
         )}

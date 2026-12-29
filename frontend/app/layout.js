@@ -1,6 +1,7 @@
 import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/features/auth/AuthContext";
+import { QueryProvider } from "@/lib/query";
 import { Toaster } from "sonner";
 import ConnectionStatus from "@/components/afd/ConnectionStatus";
 import "./globals.css";
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${publicSans.variable} ${bricolage.variable}`} suppressHydrationWarning>
       <body className="overflow-x-clip font-sans antialiased">
+        <QueryProvider>
         <AuthProvider>
           <ThemeProvider
             attribute="class"
@@ -48,6 +50,7 @@ export default function RootLayout({ children }) {
             <Toaster />
           </ThemeProvider>
         </AuthProvider>
+        </QueryProvider>
       </body>
     </html>
   );

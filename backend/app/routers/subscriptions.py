@@ -121,4 +121,14 @@ async def update_subscription(
     subscription.is_active = True
     subscription.unsubscribed_at = None
     await db.flush()
+    await db.refresh(subscription)
     return subscription
+
+
+@router.delete("/subscription", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_subscription(user: CurrentUser, db: DbSession):
+    """Unsubscribe and erase the contact details (AUTH.md § 7). Payments keep their record."""
+    subscriptions = (await db.scalars(select(Subscription).where(Subscription.user_id == user.id))).all()
+    for subscription in subscriptions:
+        await db.delete(subscription)
+    await db.flush()

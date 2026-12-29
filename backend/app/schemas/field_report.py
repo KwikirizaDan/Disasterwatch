@@ -81,3 +81,25 @@ class FieldReportList(BaseModel):
     total: int = Field(ge=0)
     limit: int = Field(ge=1)
     offset: int = Field(ge=0)
+
+
+class FieldReportUpdate(BaseModel):
+    """Staff corrections to a report. Moderation has its own endpoint."""
+
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    event_id: uuid.UUID | None = None
+    district_id: uuid.UUID | None = None
+    category_id: uuid.UUID | None = None
+    title: str | None = Field(default=None, min_length=5, max_length=255)
+    description: str | None = Field(default=None, min_length=10, max_length=10_000)
+    severity: Literal["low", "medium", "high", "critical"] | None = None
+    location_name: str | None = Field(default=None, max_length=255)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def coordinates_together(self) -> "FieldReportUpdate":
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("latitude and longitude must be supplied together")
+        return self

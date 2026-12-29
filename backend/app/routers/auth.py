@@ -4,17 +4,16 @@ Sign-up, sign-in, sign-out, session refresh and password reset are served by
 the SuperTokens middleware under ``SUPERTOKENS_API_BASE_PATH`` (``/auth``).
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
-from app.dependencies import CurrentPrincipal
-from app.schemas.auth import AuthUserOut, SessionIdentityOut
+from app.dependencies import CurrentPrincipal, DbSession
+from app.routers._crud import apply_changes
+from app.schemas.auth import AuthUserOut, ProfileUpdate, SessionIdentityOut
 
 router = APIRouter()
 
 
-@router.get("/me", response_model=AuthUserOut, tags=["Authentication"])
-async def get_authenticated_user(principal: CurrentPrincipal) -> AuthUserOut:
-    """Return the session identity linked to the active local user profile."""
+def _auth_out(principal) -> AuthUserOut:
     return AuthUserOut(
         user=principal.user,
         session=SessionIdentityOut(
@@ -24,3 +23,23 @@ async def get_authenticated_user(principal: CurrentPrincipal) -> AuthUserOut:
         permissions=[],
         notification_preferences=principal.user.notification_preferences,
     )
+
+
+@router.get("/me", response_model=AuthUserOut, tags=["Authentication"])
+async def get_authenticated_user(principal: CurrentPrincipal) -> AuthUserOut:
+    """Return the session identity linked to the active local user profile."""
+    return _auth_out(principal)
+
+
+@router.patch("/me", response_model=AuthUserOut, tags=["Authentication"])
+async def update_own_profile(
+    payload: ProfileUpdate, principal: CurrentPrincipal, db: DbSession
+) -> AuthUserOut:
+    """Edit your own name, organization and preferences. Role and status are admin-only."""
+    for required in ("locale", "timezone", "notification_preferences"):
+        if required in payload.model_fields_set and getattr(payload, required) is None:
+            raise HTTPException(status_code=422, detail=f"{required} cannot be empty")
+    apply_changes(principal.user, payload)
+    await db.flush()
+    await db.refresh(principal.user)
+    return _auth_out(principal)

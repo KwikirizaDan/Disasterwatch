@@ -1,6 +1,7 @@
 """Application configuration loaded from environment variables."""
 
 from functools import lru_cache
+from typing import Literal
 from urllib.parse import urlparse
 
 from pydantic import Field, field_validator, model_validator
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     APP_SECRET_KEY: str = "development-only-app-secret-change-me-now"
     APP_PORT: int = Field(default=8000, ge=1, le=65535)
-    ALLOWED_ORIGINS: str = "http://localhost:3000"
+    ALLOWED_ORIGINS: str = "http://localhost:3000,http://localhost:3001"
     SENTRY_DSN: str = ""
     LOG_LEVEL: str = "INFO"
     RUN_SCHEDULER_IN_API: bool = False
@@ -39,6 +40,15 @@ class Settings(BaseSettings):
 
     REDIS_URL: str = "redis://localhost:6379/0"
 
+    # Report photos. "local" keeps files in MEDIA_ROOT and the API serves them at MEDIA_URL_PATH;
+    # it is meant for development until a storage service is chosen (app/services/storage.py).
+    MEDIA_STORAGE: Literal["local"] = "local"
+    MEDIA_ROOT: str = "media"
+    MEDIA_URL_PATH: str = "/media"
+    MEDIA_MAX_BYTES: int = Field(default=8 * 1024 * 1024, ge=1024)
+    MEDIA_MAX_DIMENSION: int = Field(default=2048, ge=256)
+    MEDIA_UPLOADS_PER_HOUR: int = Field(default=30, ge=1)
+
     NEO4J_URI: str = ""
     NEO4J_USERNAME: str = "neo4j"
     NEO4J_PASSWORD: str = ""
@@ -48,7 +58,7 @@ class Settings(BaseSettings):
     SUPERTOKENS_API_KEY: str = ""
     SUPERTOKENS_APP_NAME: str = "Action For Disaster"
     SUPERTOKENS_API_DOMAIN: str = "http://localhost:8000"
-    SUPERTOKENS_WEBSITE_DOMAIN: str = "http://localhost:3000"
+    SUPERTOKENS_WEBSITE_DOMAIN: str = "http://localhost:3001"
     SUPERTOKENS_API_BASE_PATH: str = "/auth"
     SUPERTOKENS_WEBSITE_BASE_PATH: str = "/auth"
     SUPERTOKENS_COOKIE_DOMAIN: str = ""

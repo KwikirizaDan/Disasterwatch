@@ -1,7 +1,13 @@
-import ComingSoon from "@/components/layout/ComingSoon";
+"use client";
+import PortalShell from "@/components/portal/PortalShell";
+import ProfileSettings from "@/features/account/components/ProfileSettings";
 
-export const metadata = { title: "Profile | Action For Disaster" };
-
-export default function Page() {
-  return <ComingSoon title="Profile" description="Your account details." />;
+export default function ProfilePage() {
+  return (
+    <PortalShell title="Profile">
+      <div className="w-full max-w-4xl">
+        <ProfileSettings />
+      </div>
+    </PortalShell>
+  );
 }

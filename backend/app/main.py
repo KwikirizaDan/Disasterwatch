@@ -1,10 +1,12 @@
 """FastAPI application factory and process lifecycle."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from arq.connections import RedisSettings, create_pool
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse, ORJSONResponse
 import sentry_sdk
 import structlog
@@ -18,12 +20,16 @@ from app.db.base import Base
 from app.db.engine import dispose_engine, engine
 from app.routers import (
     api_access,
+    api_keys,
+    assignments,
     auth,
+    categories,
     districts,
     events,
     field_reports,
     payments,
     subscriptions,
+    users,
     verifications,
 )
 from app.routers.webhooks import egosms, flutterwave, greenapi, ussd
@@ -108,7 +114,18 @@ def create_app() -> FastAPI:
     app.include_router(subscriptions.router, prefix="/v1/me", tags=["Subscriptions"])
     app.include_router(payments.router, prefix="/v1/payments", tags=["Payments"])
     app.include_router(field_reports.router, prefix="/v1/field-reports", tags=["Field Reports"])
+    if settings.MEDIA_STORAGE == "local":
+        # Development photo storage: random file names, re-encoded JPEGs only.
+        media_root = Path(settings.MEDIA_ROOT)
+        media_root.mkdir(parents=True, exist_ok=True)
+        app.mount(settings.MEDIA_URL_PATH, StaticFiles(directory=media_root), name="media")
     app.include_router(api_access.router, prefix="/v1/api", tags=["API Access"])
+    app.include_router(events.staff_router, prefix="/v1/staff/events", tags=["Events"])
+    app.include_router(categories.router, prefix="/v1/categories", tags=["Categories"])
+    app.include_router(users.router, prefix="/v1/admin/users", tags=["Users"])
+    app.include_router(api_keys.router, prefix="/v1/me/api-keys", tags=["API Keys"])
+    app.include_router(assignments.event_router, prefix="/v1/events", tags=["Assignments"])
+    app.include_router(assignments.router, prefix="/v1/assignments", tags=["Assignments"])
 
     app.include_router(flutterwave.router, prefix="/webhooks", tags=["Webhooks"])
     app.include_router(greenapi.router, prefix="/webhooks", tags=["Webhooks"])

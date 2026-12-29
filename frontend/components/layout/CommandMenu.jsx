@@ -27,16 +27,17 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { MAP_STYLES } from "@/features/maps/lib/mapStyles";
+import { useAuth } from "@/features/auth/AuthContext";
 
 const ACTIONS = [
   { label: "Report an incident", href: "/report", icon: MoveUpRight, keywords: ["flood", "fire", "send", "tell"] },
   { label: "See active alerts", href: "/alerts", icon: BellRing, keywords: ["warning", "watch", "notifications"] },
-  { label: "Sign in", href: "/login", icon: LogIn, keywords: ["account", "login"] },
+  { label: "Sign in", href: "/login", icon: LogIn, keywords: ["account", "login"], signedOut: true },
 ];
 
 const PAGES = [
   { label: "Home", href: "/", icon: Home },
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, signedIn: true },
   { label: "Disputed items", href: "/disputed-items", icon: Flag },
   { label: "Action plan", href: "/action-plan", icon: ListChecks },
   { label: "Documents", href: "/documents", icon: FileText },
@@ -58,6 +59,9 @@ export default function CommandMenu() {
     () => false,
   );
   const router = useRouter();
+  const { isAuthenticated = false } = useAuth() ?? {};
+  // Show only what the visitor can open: no "Dashboard" when signed out, no "Sign in" when signed in.
+  const visible = (item) => (item.signedIn ? isAuthenticated : item.signedOut ? !isAuthenticated : true);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -103,7 +107,7 @@ export default function CommandMenu() {
         <CommandList className="max-h-[min(60vh,420px)]">
           <CommandEmpty>Nothing matches. Try a page name or a map like rainfall.</CommandEmpty>
           <CommandGroup heading="Act">
-            {ACTIONS.map(({ label, href, icon: Icon, keywords }) => (
+            {ACTIONS.filter(visible).map(({ label, href, icon: Icon, keywords }) => (
               <CommandItem key={href} value={label} keywords={keywords} onSelect={() => go(href)}>
                 <Icon className={href === "/report" ? "text-sev-warning" : undefined} aria-hidden />
                 {label}
@@ -112,7 +116,7 @@ export default function CommandMenu() {
           </CommandGroup>
           <CommandSeparator />
           <CommandGroup heading="Go to">
-            {PAGES.map(({ label, href, icon: Icon }) => (
+            {PAGES.filter(visible).map(({ label, href, icon: Icon }) => (
               <CommandItem key={href} value={label} onSelect={() => go(href)}>
                 <Icon aria-hidden />
                 {label}

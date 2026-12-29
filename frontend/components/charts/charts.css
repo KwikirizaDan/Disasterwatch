@@ -1,0 +1,19 @@
+/* TanStack Charts theming from the app tokens (docs/DESIGN.md). Axes use currentColor, so the
+   container's text colour carries light and dark mode. */
+.afd-chart {
+  color: var(--muted-foreground);
+  --ts-chart-1: var(--chart-1);
+  --ts-chart-2: var(--chart-2);
+  --ts-chart-3: var(--chart-3);
+  /* Dot-matrix and split bars: the part, the rest, and an unfilled square. */
+  --afd-dot-strong: var(--chart-1);
+  --afd-dot-rest: color-mix(in oklab, var(--chart-1) 30%, var(--card));
+  --afd-dot-empty: color-mix(in oklab, var(--foreground) 5%, var(--card));
+  --ts-chart-tooltip-background: var(--popover);
+  --ts-chart-tooltip-color: var(--popover-foreground);
+  --ts-chart-tooltip-border: 1px solid var(--border);
+  --ts-chart-tooltip-border-radius: var(--radius-sm, 0.25rem);
+  --ts-chart-tooltip-shadow: 0 8px 24px
+    color-mix(in oklab, var(--foreground) 12%, transparent);
+  --ts-chart-tooltip-font: 500 0.8125rem/1.4 var(--font-sans);
+}

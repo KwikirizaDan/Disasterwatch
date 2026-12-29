@@ -3,6 +3,9 @@ fastapi==0.115.0
 uvicorn[standard]==0.30.6
 python-multipart==0.0.9
 
+# Report photos: decode, strip metadata, re-encode
+pillow==11.3.0
+
 # Database
 sqlalchemy[asyncio]==2.0.35
 asyncpg==0.29.0

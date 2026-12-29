@@ -1,11 +1,18 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { useAuth } from "@/features/auth/AuthContext";
-import AuthScreen, { FIELD, LABEL, PasswordField, SubmitButton } from "@/features/auth/components/AuthScreen";
+import { homeFor, useAuth } from "@/features/auth/AuthContext";
+import AuthScreen, {
+  FIELD,
+  FormError,
+  LABEL,
+  PasswordField,
+  SubmitButton,
+  nextPath,
+} from "@/features/auth/components/AuthScreen";
 
 /**
  * Sign-up page, built from the sign-up reference screen. The reference screen's role picker is
@@ -16,20 +23,31 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { register } = useAuth();
+  const [error, setError] = useState("");
+  const { register, isAuthenticated, user, loading } = useAuth();
   const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && isAuthenticated && !isLoading) router.replace(nextPath(homeFor(user)));
+  }, [loading, isAuthenticated, user, isLoading, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    const { success, message } = await register(name, email, password);
-    setIsLoading(false);
-    if (success) {
-      toast.success("Account created. Sign in to continue.");
-      router.push("/login");
-    } else {
-      toast.error(message);
+    if (isLoading) return;
+    setError("");
+    if (password.length < 12) {
+      setError("Use a password of at least 12 characters.");
+      return;
     }
+    setIsLoading(true);
+    const result = await register(name, email, password);
+    if (result.success) {
+      toast.success("Account created. You are signed in.");
+      router.replace(nextPath(homeFor(result.user)));
+      return;
+    }
+    setIsLoading(false);
+    setError(result.message);
   };
 
   return (
@@ -47,7 +65,8 @@ export default function RegisterPage() {
           </>
         }
       >
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4" aria-busy={isLoading}>
+          <FormError message={error} />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="signup-name" className={LABEL}>Full name</label>
             <input
@@ -97,7 +116,9 @@ export default function RegisterPage() {
               <Link href="/privacy" className="text-primary hover:underline">Privacy notice</Link>.
             </span>
           </label>
-          <SubmitButton busy={isLoading}>Create account</SubmitButton>
+          <SubmitButton busy={isLoading} email>
+            {isLoading ? "Creating account…" : "Sign up with email"}
+          </SubmitButton>
         </form>
       </AuthScreen>
     </>

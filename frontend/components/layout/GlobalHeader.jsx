@@ -18,15 +18,18 @@ import { SEVERITY } from "@/lib/vocab";
  */
 const section = (href) => (p) => p === href || p.startsWith(`${href}/`);
 const NAV = [
-  { label: "Dashboard", href: "/dashboard", match: section("/dashboard") },
+  { label: "Dashboard", href: "/dashboard", signedIn: true, match: section("/dashboard") },
   { label: "Disputed Items", href: "/disputed-items", match: section("/disputed-items") },
   { label: "Action Plan", href: "/action-plan", match: section("/action-plan") },
   { label: "Documents", href: "/documents", match: section("/documents") },
   { label: "Research", href: "/research", match: section("/research") },
   { label: "About Us", href: "/about", match: section("/about") },
   { label: "My reports", href: "/reporter", roles: ["reporter"], match: section("/reporter") },
-  { label: "Admin", href: "/admin", roles: ["admin"], match: section("/admin") },
+  { label: "Admin", href: "/admin", roles: ["admin", "moderator"], match: section("/admin") },
 ];
+
+/** Sign-in and sign-up pages: the form is the only account control there. */
+const AUTH_PAGES = ["/login", "/register"];
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
@@ -79,7 +82,11 @@ export default function GlobalHeader({ framed = false, compact = false }) {
   const pathname = usePathname() || "/";
   const { user, isAuthenticated } = useAuth() ?? {};
   const role = isAuthenticated ? user?.role : null;
-  const links = NAV.filter((item) => !item.roles || (role && item.roles.includes(role)));
+  const onAuthPage = AUTH_PAGES.includes(pathname);
+  // Items that need an account appear only when signed in: never on the sign-in pages.
+  const links = NAV.filter(
+    (item) => (!item.signedIn || role) && (!item.roles || (role && item.roles.includes(role))),
+  );
   const severityColor = (SEVERITY[CURRENT_SITUATION.severity] ?? SEVERITY.watch).color;
 
   return (
@@ -87,7 +94,7 @@ export default function GlobalHeader({ framed = false, compact = false }) {
       {/* Situation rail: folds away when the header docks. */}
       <div
         className={`grid transition-[grid-template-rows,opacity,margin] duration-300 ease-in motion-reduce:transition-none ${
-          compact ? "mb-0 grid-rows-[0fr] opacity-0" : "mb-2 grid-rows-[1fr] opacity-100"
+          compact ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
         }`}
         inert={compact}
       >
@@ -133,7 +140,7 @@ export default function GlobalHeader({ framed = false, compact = false }) {
             <Bell className="h-[18px] w-[18px]" aria-hidden />
           </HeaderIcon>
 
-          <UserMenu />
+          {!onAuthPage && <UserMenu />}
         </div>
       </div>
     </header>

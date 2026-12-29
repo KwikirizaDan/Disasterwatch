@@ -1,16 +1,19 @@
-"""District, forecast, and risk endpoints."""
+"""Districts (public reads, admin create/update/deactivate), forecasts and risk."""
 
 from datetime import date, timedelta
 import uuid
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 
-from app.dependencies import DbSession
+from app.dependencies import AdminUser, DbSession
 from app.models.district import District
 from app.models.district_forecast import DistrictForecast
 from app.models.district_risk_score import DistrictRiskScore
+from app.routers._crud import apply_changes, get_or_404, slugify
 from app.schemas.district import (
+    DistrictCreate,
+    DistrictUpdate,
     DistrictForecastList,
     DistrictForecastOut,
     DistrictList,
@@ -90,3 +93,57 @@ async def get_district_risk(district_id: uuid.UUID, db: DbSession):
     if not score:
         raise HTTPException(status_code=404, detail="Risk score has not been calculated")
     return score
+
+
+async def _ensure_unique_district(
+    db: DbSession, slug: str | None, code: str | None, current: uuid.UUID | None = None
+):
+    clauses = []
+    if slug:
+        clauses.append(District.slug == slug)
+    if code:
+        clauses.append(District.code == code)
+    if not clauses:
+        return
+    query = select(District.id).where(or_(*clauses))
+    if current:
+        query = query.where(District.id != current)
+    if await db.scalar(query.limit(1)):
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A district with this slug or code exists")
+
+
+@router.post("", response_model=DistrictOut, status_code=status.HTTP_201_CREATED)
+async def create_district(payload: DistrictCreate, admin: AdminUser, db: DbSession):
+    slug = payload.slug or slugify(payload.name)
+    await _ensure_unique_district(db, slug, payload.code)
+    district = District(name=payload.name, slug=slug, country_code=payload.country_code)
+    apply_changes(district, payload, point_field="center_location", skip=frozenset({"slug"}))
+    if district.is_active is None:
+        district.is_active = True
+    db.add(district)
+    await db.flush()
+    await db.refresh(district)
+    return district
+
+
+@router.patch("/{district_id}", response_model=DistrictOut)
+async def update_district(
+    district_id: uuid.UUID, payload: DistrictUpdate, admin: AdminUser, db: DbSession
+):
+    district = await get_or_404(db, District, district_id, "District", lock=True)
+    for required in ("name", "country_code", "is_active"):
+        if required in payload.model_fields_set and getattr(payload, required) is None:
+            raise HTTPException(status_code=422, detail=f"{required} cannot be empty")
+    await _ensure_unique_district(db, None, payload.code, district.id)
+    apply_changes(district, payload, point_field="center_location")
+    await db.flush()
+    await db.refresh(district)
+    return district
+
+
+@router.delete("/{district_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def deactivate_district(district_id: uuid.UUID, admin: AdminUser, db: DbSession):
+    """Deactivate rather than erase: events, reports and forecasts point at districts."""
+    district = await get_or_404(db, District, district_id, "District", lock=True)
+    district.is_active = False
+    await db.flush()

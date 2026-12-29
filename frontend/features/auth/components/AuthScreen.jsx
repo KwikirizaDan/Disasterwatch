@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, Mail } from "lucide-react";
 
 export const FIELD =
   "w-full rounded-[var(--radius-control)] border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20";
@@ -64,15 +64,36 @@ export function PasswordField({ id, value, onChange, placeholder, autoComplete, 
   );
 }
 
-/** Primary pill button. */
-export function SubmitButton({ busy, children }) {
+/** The form's error, read out by screen readers as soon as it appears. */
+export function FormError({ message }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className="rounded-sm border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+      {message}
+    </p>
+  );
+}
+
+/** Where to go after signing in: the `next` page if it is on this site, else `fallback`. */
+export function nextPath(fallback) {
+  if (typeof window === "undefined") return fallback;
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : fallback;
+}
+
+/** Primary button. With `email`, it shows the envelope to mark it as the email sign-in action. */
+export function SubmitButton({ busy, email = false, children }) {
   return (
     <button
       type="submit"
       disabled={busy}
       className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-sm transition-colors duration-200 ease-in hover:bg-primary/90 disabled:opacity-70"
     >
-      {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+      {busy ? (
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+      ) : (
+        email && <Mail className="h-4 w-4" aria-hidden />
+      )}
       {children}
     </button>
   );

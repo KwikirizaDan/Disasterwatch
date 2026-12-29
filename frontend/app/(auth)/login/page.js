@@ -1,31 +1,46 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { useAuth } from "@/features/auth/AuthContext";
-import AuthScreen, { FIELD, LABEL, PasswordField, SubmitButton } from "@/features/auth/components/AuthScreen";
+import { homeFor, useAuth } from "@/features/auth/AuthContext";
+import AuthScreen, {
+  FIELD,
+  FormError,
+  LABEL,
+  PasswordField,
+  SubmitButton,
+  nextPath,
+} from "@/features/auth/components/AuthScreen";
 
-/** Sign-in page, built from the sign-in reference screen. */
+/** Email sign-in (SuperTokens emailpassword recipe, docs/AUTH.md § 11). */
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const { login, isAuthenticated, user, loading } = useAuth();
   const router = useRouter();
+
+  // Already signed in: this page has nothing to offer.
+  useEffect(() => {
+    if (!loading && isAuthenticated && !busy) router.replace(nextPath(homeFor(user)));
+  }, [loading, isAuthenticated, user, busy, router]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsLoading(true);
-    const { success, message } = await login(email, password);
-    setIsLoading(false);
-    if (success) {
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    const result = await login(email, password);
+    if (result.success) {
       toast.success("Signed in.");
-      router.push("/dashboard");
-    } else {
-      toast.error(message);
+      router.replace(nextPath(homeFor(result.user)));
+      return;
     }
+    setBusy(false);
+    setError(result.message);
   };
 
   return (
@@ -43,7 +58,8 @@ export default function LoginPage() {
           </>
         }
       >
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} noValidate={false} className="flex flex-col gap-4" aria-busy={busy}>
+          <FormError message={error} />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="signin-email" className={LABEL}>Work email</label>
             <input
@@ -54,6 +70,7 @@ export default function LoginPage() {
               placeholder="name@agency.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={Boolean(error)}
               className={FIELD}
             />
           </div>
@@ -67,7 +84,9 @@ export default function LoginPage() {
               onChange={setPassword}
             />
           </div>
-          <SubmitButton busy={isLoading}>Sign in</SubmitButton>
+          <SubmitButton busy={busy} email>
+            {busy ? "Signing in…" : "Sign in with email"}
+          </SubmitButton>
         </form>
       </AuthScreen>
     </>

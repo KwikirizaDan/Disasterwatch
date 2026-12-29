@@ -95,6 +95,19 @@ async def get_admin_user(user: CurrentUser) -> UserProfile:
 AdminUser = Annotated[UserProfile, Depends(get_admin_user)]
 
 
+#: Roles allowed to create and edit disasters, categories and assignments.
+STAFF_ROLES = frozenset({"admin", "moderator"})
+
+
+async def get_staff_user(user: CurrentUser) -> UserProfile:
+    if user.role not in STAFF_ROLES:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff access required")
+    return user
+
+
+StaffUser = Annotated[UserProfile, Depends(get_staff_user)]
+
+
 async def get_api_key(
     key: Annotated[str | None, Security(api_key_header)],
     db: DbSession,

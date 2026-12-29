@@ -26,3 +26,6 @@ tmp/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Report photos stored locally in development (MEDIA_STORAGE=local)
+media/

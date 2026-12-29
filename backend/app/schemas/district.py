@@ -5,7 +5,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class DistrictOut(BaseModel):
@@ -69,3 +69,34 @@ class DistrictRiskScoreOut(BaseModel):
     valid_until: datetime | None
     factors: dict
     explanation: str | None
+
+
+class _DistrictFields(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    name: str | None = Field(default=None, min_length=2, max_length=120)
+    code: str | None = Field(default=None, max_length=32)
+    region: str | None = Field(default=None, max_length=120)
+    country_code: str | None = Field(default=None, pattern=r"^[A-Z]{2}$")
+    population: int | None = Field(default=None, ge=0)
+    area_sq_km: Decimal | None = Field(default=None, ge=0)
+    description: str | None = Field(default=None, max_length=5000)
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
+    is_active: bool | None = None
+
+    @model_validator(mode="after")
+    def coordinates_together(self):
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("latitude and longitude must be supplied together")
+        return self
+
+
+class DistrictCreate(_DistrictFields):
+    name: str = Field(min_length=2, max_length=120)
+    slug: str | None = Field(default=None, min_length=2, max_length=140, pattern=r"^[a-z0-9_-]+$")
+    country_code: str = Field(default="UG", pattern=r"^[A-Z]{2}$")
+
+
+class DistrictUpdate(_DistrictFields):
+    """Partial update: only the fields sent are changed."""
