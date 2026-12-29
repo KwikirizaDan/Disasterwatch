@@ -61,6 +61,9 @@ async def lifespan(app: FastAPI):
         redis = getattr(app.state, "arq", None)
         if redis is not None:
             await redis.aclose()
+        from app.services.neo4j import close_driver
+
+        await close_driver()
         await dispose_engine()
         logger.info("application_stopped")
 

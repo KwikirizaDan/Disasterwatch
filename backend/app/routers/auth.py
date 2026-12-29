@@ -6,6 +6,7 @@ the SuperTokens middleware under ``SUPERTOKENS_API_BASE_PATH`` (``/auth``).
 
 from fastapi import APIRouter, HTTPException
 
+from app.config import settings
 from app.dependencies import CurrentPrincipal, DbSession
 from app.routers._crud import apply_changes
 from app.schemas.auth import AuthUserOut, ProfileUpdate, SessionIdentityOut
@@ -23,6 +24,15 @@ def _auth_out(principal) -> AuthUserOut:
         permissions=[],
         notification_preferences=principal.user.notification_preferences,
     )
+
+
+@router.get("/providers", tags=["Authentication"])
+async def list_sign_in_providers() -> dict[str, object]:
+    """Public: which social sign-in buttons the login page may show."""
+    return {
+        "social": settings.social_providers,
+        "sign_up_open": settings.SUPERTOKENS_ALLOW_SIGN_UP,
+    }
 
 
 @router.get("/me", response_model=AuthUserOut, tags=["Authentication"])

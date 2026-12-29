@@ -2,12 +2,16 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { House, Layers, LocateFixed, Minus, Plus } from "lucide-react";
 import GlobalHeader from "@/components/layout/GlobalHeader";
 import { RISK_CENTER } from "../lib/riskArea";
 import { flight } from "@/features/maps/lib/motion";
+import { distanceKm } from "@/features/maps/lib/geo";
+import { hasPoint, mapEventsQuery, useMapEvents } from "@/features/events/hooks/useMapEvents";
 import PlaceSearch from "./PlaceSearch";
+import NearbyEvents from "./NearbyEvents";
 
 const RiskMap = dynamic(() => import("./RiskMap"), {
   ssr: false,
@@ -84,13 +88,61 @@ export default function RiskDashboard() {
   const [target, setTarget] = useState(null);
   const { me, status, request, locate } = useMyLocation();
 
-  const flyToMe = useCallback((pos) => setTarget({ key: `me-${Date.now()}`, kind: "me", lat: pos.lat, lon: pos.lon, zoom: 13 }), []);
+  const [nearKm, setNearKm] = useState(25);
+  const queryClient = useQueryClient();
+  const events = useMapEvents();
+
+  /** Events with their distance from the person, worked out here in the browser. */
+  const withDistance = useMemo(
+    () => (me ? (events.data ?? []).map((e) => ({ ...e, distanceKm: distanceKm(me, { lat: e.latitude, lon: e.longitude }) })) : []),
+    [me, events.data],
+  );
+
+  /** The view that frames the person and the bounding box of them plus `event`. */
+  const frame = (pos, event) => ({
+    key: `me-${event?.id ?? "ring"}-${Date.now()}`,
+    kind: "me",
+    lat: pos.lat,
+    lon: pos.lon,
+    bbox: [
+      Math.min(pos.lon, event.longitude),
+      Math.min(pos.lat, event.latitude),
+      Math.max(pos.lon, event.longitude),
+      Math.max(pos.lat, event.latitude),
+    ],
+  });
+
+  /**
+   * Where to look once the person is found: the search ring when it holds events; otherwise the
+   * person and the nearest event together, so there is always a marker on screen.
+   */
+  const viewAroundMe = useCallback(async (pos, km) => {
+    const data = await queryClient.ensureQueryData(mapEventsQuery).catch(() => null);
+    const list = (data?.items ?? []).filter(hasPoint);
+    const ranked = list.map((e) => ({ e, d: distanceKm(pos, { lat: e.latitude, lon: e.longitude }) })).sort((a, b) => a.d - b.d);
+    if (!ranked.length || ranked[0].d <= km) {
+      return { key: `me-ring-${Date.now()}`, kind: "me", lat: pos.lat, lon: pos.lon, radiusKm: km };
+    }
+    return frame(pos, ranked[0].e);
+  }, [queryClient]);
+
+  const flyToMe = useCallback(
+    async (pos, km = nearKm) => setTarget(await viewAroundMe(pos, km)),
+    [viewAroundMe, nearKm],
+  );
 
   // Ask for the location once on opening. A searched place already on screen keeps the view.
   useEffect(() => {
-    request((pos) => setTarget((t) => (t?.kind === "place" ? t : { key: `me-${Date.now()}`, kind: "me", lat: pos.lat, lon: pos.lon, zoom: 13 })));
-  }, [request]);
+    request(async (pos) => {
+      const view = await viewAroundMe(pos, 25);
+      setTarget((t) => (t?.kind === "place" ? t : view));
+    });
+  }, [request, viewAroundMe]);
 
+  const changeRadius = (km) => {
+    setNearKm(km);
+    if (me) flyToMe(me, km);
+  };
   const selectPlace = (p) => {
     setPlace(p);
     setTarget({ key: `place-${p.id}-${Date.now()}`, kind: "place", lat: p.lat, lon: p.lon, bbox: p.bbox });
@@ -102,7 +154,7 @@ export default function RiskDashboard() {
 
       {/* Map: full-bleed background on desktop, a tall block on phones. */}
       <div className="relative h-[70vh] overflow-hidden rounded-[var(--radius-panel)] md:absolute md:inset-0 md:h-auto md:rounded-none">
-        <RiskMap onReady={setMap} me={me} place={place} target={target} />
+        <RiskMap onReady={setMap} me={me} place={place} target={target} nearKm={me ? nearKm : null} />
       </div>
 
       <div className="md:absolute md:inset-x-4 md:top-4 md:z-[500]">
@@ -110,7 +162,7 @@ export default function RiskDashboard() {
       </div>
 
       {/* Place search and "my location", under the header. */}
-      <div className="flex flex-col gap-2 md:absolute md:top-[5.25rem] md:left-4 md:z-[600] md:w-[26rem]">
+      <div className="flex flex-col gap-2 md:absolute md:top-[5.25rem] md:bottom-28 md:left-4 md:z-[600] md:w-[26rem] md:pointer-events-none md:[&>*]:pointer-events-auto">
         <div className="flex gap-2">
           <PlaceSearch className="min-w-0 flex-1" selected={place} onSelect={selectPlace} onClear={() => setPlace(null)} />
           <IconButton
@@ -128,9 +180,23 @@ export default function RiskDashboard() {
             <LocateFixed className={`h-4 w-4 ${status === "found" ? "text-[#2563eb]" : ""}`} aria-hidden />
           </IconButton>
         </div>
-        <p aria-live="polite" className={`glass glass-strong px-3 py-2 text-[0.8125rem] text-muted-foreground ${LOCATION_TEXT[status] || status === "found" ? "" : "hidden"}`}>
-          {status === "found" && me ? `Showing your location, accurate to about ${me.accuracy >= 1000 ? `${(me.accuracy / 1000).toFixed(1)} km` : `${me.accuracy} m`}.` : LOCATION_TEXT[status]}
-        </p>
+        {LOCATION_TEXT[status] && (
+          <p aria-live="polite" className="glass glass-strong px-3 py-2 text-[0.8125rem] text-muted-foreground">
+            {LOCATION_TEXT[status]}
+          </p>
+        )}
+        {me && (
+          <NearbyEvents
+            className="max-h-80 md:max-h-none md:min-h-0 md:shrink"
+            me={me}
+            events={withDistance}
+            loading={events.isPending}
+            nearKm={nearKm}
+            onRadius={changeRadius}
+            onShow={(e) => setTarget({ key: `event-${e.id}-${Date.now()}`, kind: "event", lat: e.latitude, lon: e.longitude, zoom: 13 })}
+            onShowNearest={(e) => setTarget(frame(me, e))}
+          />
+        )}
       </div>
 
       {/* Severity legend, bottom-left over the map. */}

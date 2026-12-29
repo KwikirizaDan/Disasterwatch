@@ -13,6 +13,7 @@ import AuthScreen, {
   SubmitButton,
   nextPath,
 } from "@/features/auth/components/AuthScreen";
+import SocialButtons from "@/features/auth/components/SocialButtons";
 
 /**
  * Sign-up page, built from the sign-up reference screen. The reference screen's role picker is
@@ -120,6 +121,9 @@ export default function RegisterPage() {
             {isLoading ? "Creating account…" : "Sign up with email"}
           </SubmitButton>
         </form>
+        <div className="mt-4">
+          <SocialButtons verb="Sign up" next={nextPath("")} onError={setError} />
+        </div>
       </AuthScreen>
     </>
   );

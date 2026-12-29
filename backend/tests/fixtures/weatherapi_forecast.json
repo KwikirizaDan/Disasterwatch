@@ -1,0 +1,23 @@
+{
+  "location": {"name": "Bundibugyo", "country": "Uganda", "lat": 0.71, "lon": 30.06},
+  "current": {
+    "last_updated_epoch": 1798545600, "temp_c": 24.1, "feelslike_c": 26.0, "humidity": 82,
+    "precip_mm": 1.2, "wind_kph": 9.4, "wind_degree": 210, "pressure_mb": 1011.0, "cloud": 75,
+    "condition": {"text": "Light rain shower", "code": 1240, "icon": "//cdn.weatherapi.com/weather/64x64/day/353.png"}
+  },
+  "forecast": {"forecastday": [
+    {"date": "2026-12-29", "day": {"maxtemp_c": 27.0, "mintemp_c": 18.5, "totalprecip_mm": 62.4,
+      "daily_chance_of_rain": 92, "maxwind_kph": 22.0,
+      "condition": {"text": "Heavy rain", "code": 1195, "icon": "//cdn.weatherapi.com/weather/64x64/day/308.png"}},
+     "hour": [{"time": "2026-12-29 15:00", "precip_mm": 24.0, "chance_of_rain": 95, "wind_kph": 18, "gust_kph": 41.0},
+              {"time": "2026-12-29 16:00", "precip_mm": 8.0, "chance_of_rain": 90, "wind_kph": 15, "gust_kph": 30.0}]},
+    {"date": "2026-12-30", "day": {"maxtemp_c": 28.0, "mintemp_c": 18.0, "totalprecip_mm": 3.1,
+      "daily_chance_of_rain": 45, "maxwind_kph": 14.0,
+      "condition": {"text": "Patchy rain nearby", "code": 1063, "icon": ""}},
+     "hour": [{"time": "2026-12-30 15:00", "precip_mm": 1.0, "chance_of_rain": 45, "wind_kph": 10, "gust_kph": 20.0}]}
+  ]},
+  "alerts": {"alert": [{"headline": "Heavy rainfall warning", "msgtype": "Alert", "severity": "Moderate",
+    "urgency": "Expected", "areas": "Western Region", "category": "Met", "certainty": "Likely",
+    "event": "Heavy rain", "note": "", "effective": "2026-12-29T06:00:00+03:00",
+    "expires": "2026-12-30T06:00:00+03:00", "desc": "long text", "instruction": "long text"}]}
+}

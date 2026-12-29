@@ -13,6 +13,7 @@ import AuthScreen, {
   SubmitButton,
   nextPath,
 } from "@/features/auth/components/AuthScreen";
+import SocialButtons from "@/features/auth/components/SocialButtons";
 
 /** Email sign-in (SuperTokens emailpassword recipe, docs/AUTH.md § 11). */
 export default function LoginPage() {
@@ -88,6 +89,9 @@ export default function LoginPage() {
             {busy ? "Signing in…" : "Sign in with email"}
           </SubmitButton>
         </form>
+        <div className="mt-4">
+          <SocialButtons next={nextPath("")} onError={setError} />
+        </div>
       </AuthScreen>
     </>
   );

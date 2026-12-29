@@ -68,6 +68,17 @@ class Settings(BaseSettings):
     SUPERTOKENS_PHONE_LOGIN_ENABLED: bool = True
     # Development only, when no SMS provider is configured: every code is this value.
     SUPERTOKENS_DEV_FIXED_OTP: str = ""
+    # Social sign-in. A provider shows on the login page only when its client ID
+    # and secret are both set. Redirect URI to register with each provider:
+    # <SUPERTOKENS_WEBSITE_DOMAIN>/auth/callback/<provider id>.
+    SUPERTOKENS_GOOGLE_CLIENT_ID: str = ""
+    SUPERTOKENS_GOOGLE_CLIENT_SECRET: str = ""
+    SUPERTOKENS_MICROSOFT_CLIENT_ID: str = ""
+    SUPERTOKENS_MICROSOFT_CLIENT_SECRET: str = ""
+    # "common" accepts personal Outlook/Hotmail and work or school accounts.
+    SUPERTOKENS_MICROSOFT_DIRECTORY_ID: str = "common"
+    SUPERTOKENS_GITHUB_CLIENT_ID: str = ""
+    SUPERTOKENS_GITHUB_CLIENT_SECRET: str = ""
     OTP_ALLOWED_COUNTRY_CODES: str = "+256"
     OTP_PER_PHONE_PER_HOUR: int = Field(default=3, ge=1)
     OTP_PER_IP_PER_HOUR: int = Field(default=10, ge=1)
@@ -76,7 +87,7 @@ class Settings(BaseSettings):
     EGOSMS_USERNAME: str = ""
     EGOSMS_PASSWORD: str = ""
     EGOSMS_SENDER_ID: str = "DISASTERMAP"
-    EGOSMS_BASE_URL: str = "https://egosms.com"
+    EGOSMS_BASE_URL: str = "https://comms.egosms.co"
     EGOSMS_WEBHOOK_TOKEN: str = ""
 
     GREENAPI_INSTANCE_ID: str = ""
@@ -104,6 +115,11 @@ class Settings(BaseSettings):
     AI_REQUEST_TIMEOUT_SECONDS: int = Field(default=45, ge=5)
 
     OPEN_METEO_BASE_URL: str = "https://api.open-meteo.com/v1"
+    # WeatherAPI.com forecasts (optional). When the key is set, its forecasts are
+    # preferred over Open-Meteo's for the same day.
+    WEATHERAPI_KEY: str = ""
+    WEATHERAPI_BASE_URL: str = "https://api.weatherapi.com/v1"
+    WEATHERAPI_FORECAST_DAYS: int = Field(default=3, ge=1, le=14)
     RELIEFWEB_BASE_URL: str = "https://api.reliefweb.int/v1"
     WHO_ALERTS_URL: str = "https://www.who.int/feeds/entity/csr/don/en/rss.xml"
     FAO_GIEWS_BASE_URL: str = "https://www.fao.org/giews/food-prices/tool/public/#/home"
@@ -120,6 +136,7 @@ class Settings(BaseSettings):
     EONET_UGANDA_MAX_LON: float = Field(default=35.2, ge=-180, le=180)
 
     INGEST_OPEN_METEO_INTERVAL: int = Field(default=60, ge=1)
+    INGEST_WEATHERAPI_INTERVAL: int = Field(default=180, ge=1)
     INGEST_RELIEFWEB_INTERVAL: int = Field(default=60, ge=1)
     INGEST_WHO_INTERVAL: int = Field(default=120, ge=1)
     INGEST_FAO_INTERVAL: int = Field(default=360, ge=1)
@@ -137,6 +154,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "INGEST_OPEN_METEO_INTERVAL",
+        "INGEST_WEATHERAPI_INTERVAL",
         "INGEST_RELIEFWEB_INTERVAL",
         "INGEST_WHO_INTERVAL",
         "INGEST_FAO_INTERVAL",
@@ -154,6 +172,20 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.APP_ENV == "production"
+
+    @property
+    def social_providers(self) -> list[str]:
+        """Provider IDs (SuperTokens third-party IDs) with complete credentials."""
+        pairs = (
+            ("google", self.SUPERTOKENS_GOOGLE_CLIENT_ID, self.SUPERTOKENS_GOOGLE_CLIENT_SECRET),
+            (
+                "active-directory",
+                self.SUPERTOKENS_MICROSOFT_CLIENT_ID,
+                self.SUPERTOKENS_MICROSOFT_CLIENT_SECRET,
+            ),
+            ("github", self.SUPERTOKENS_GITHUB_CLIENT_ID, self.SUPERTOKENS_GITHUB_CLIENT_SECRET),
+        )
+        return [pid for pid, cid, secret in pairs if cid.strip() and secret.strip()]
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

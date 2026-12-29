@@ -76,6 +76,13 @@ async def get_district_forecast(
             .order_by(DistrictForecast.forecast_date)
         )
     ).all()
+    # One row per day: WeatherAPI when it has that day, else Open-Meteo.
+    by_day: dict[date, DistrictForecast] = {}
+    for row in forecasts:
+        current = by_day.get(row.forecast_date)
+        if current is None or (row.model == "weatherapi" and current.model != "weatherapi"):
+            by_day[row.forecast_date] = row
+    forecasts = [by_day[day] for day in sorted(by_day)]
     return {"district_id": district_id, "items": forecasts, "total": len(forecasts)}
 
 

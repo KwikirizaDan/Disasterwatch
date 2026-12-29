@@ -23,6 +23,7 @@ def start_scheduler() -> None:
     from app.services.ingest.fao_giews import FAOGIEWSIngest
     from app.services.ingest.open_meteo import OpenMeteoIngest
     from app.services.ingest.reliefweb import ReliefWebIngest
+    from app.services.ingest.weatherapi import WeatherApiIngest
     from app.services.ingest.who_alerts import WHOAlertsIngest
     from app.services.risk_score import recalculate_district_risk
     from app.workers.digest_worker import trigger_daily_digest
@@ -39,6 +40,14 @@ def start_scheduler() -> None:
         replace_existing=True,
         **common,
     )
+    if WeatherApiIngest.enabled():
+        scheduler.add_job(
+            WeatherApiIngest().run,
+            IntervalTrigger(minutes=settings.INGEST_WEATHERAPI_INTERVAL),
+            id="ingest_weatherapi",
+            replace_existing=True,
+            **common,
+        )
     scheduler.add_job(
         ReliefWebIngest().run,
         IntervalTrigger(minutes=settings.INGEST_RELIEFWEB_INTERVAL),

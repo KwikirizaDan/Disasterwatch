@@ -14,6 +14,8 @@ import StatusPill from "@/components/dashboard/StatusPill";
 import { photoSrc } from "@/lib/api";
 import { apiQuery, withParams } from "@/lib/query";
 import { HAZARD_BY_ID } from "@/lib/vocab";
+import DistrictForecast from "./DistrictForecast";
+import RelatedEvents from "./RelatedEvents";
 
 // Leaflet needs `window`, so the map loads in the browser only.
 const EventMap = dynamic(() => import("./EventMap"), { ssr: false, loading: () => <Skeleton className="h-full w-full rounded-none" /> });
@@ -223,6 +225,11 @@ export default function EventDetails({ id }) {
             {isLive(e.status) && <p className="mt-3 text-xs text-muted-foreground">Live: this page shows the latest confirmed details.</p>}
           </Panel>
         </div>
+      </div>
+
+      <div className="grid gap-3 lg:grid-cols-[3fr_2fr]">
+        {districtId ? <DistrictForecast districtId={districtId} districtName={e.district?.name} /> : <div className="hidden lg:block" />}
+        <RelatedEvents id={id} />
       </div>
 
       <Panel title={`Photos (${e.photos.length})`} info="Only photos from reports a reviewer approved and made public.">

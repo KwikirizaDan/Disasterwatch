@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import Session from "supertokens-web-js/recipe/session";
 import EmailPassword from "supertokens-web-js/recipe/emailpassword";
+import ThirdParty from "supertokens-web-js/recipe/thirdparty";
 import { apiFetch } from "@/lib/api";
 import { initSuperTokens } from "./supertokens";
 
@@ -42,6 +43,9 @@ async function loadProfile() {
   const res = await apiFetch("/v1/auth/me");
   return res.ok ? toUser(res.data.user) : null;
 }
+
+/** Where to land after a social sign-in round trip (kept for this tab only). */
+const SOCIAL_NEXT_KEY = "afd:social-next";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -113,6 +117,68 @@ export function AuthProvider({ children }) {
   );
 
   /**
+   * Sends the browser to the provider's sign-in page. The provider returns to
+   * /auth/callback/<provider>, which calls `completeSocialSignIn`.
+   */
+  const socialSignIn = useCallback(async (provider, next) => {
+    initSuperTokens();
+    try {
+      const url = await ThirdParty.getAuthorisationURLWithQueryParamsAndSetState({
+        thirdPartyId: provider,
+        frontendRedirectURI: `${window.location.origin}/auth/callback/${provider}`,
+      });
+      if (next) sessionStorage.setItem(SOCIAL_NEXT_KEY, next);
+      else sessionStorage.removeItem(SOCIAL_NEXT_KEY);
+      window.location.assign(url);
+      return { success: true };
+    } catch (error) {
+      return { success: false, message: networkMessage(error) };
+    }
+  }, []);
+
+  /** Finishes a social sign-in on the callback page. */
+  const completeSocialSignIn = useCallback(async () => {
+    initSuperTokens();
+    try {
+      const result = await ThirdParty.signInAndUp();
+      if (result.status === "NO_EMAIL_GIVEN_BY_PROVIDER") {
+        return {
+          success: false,
+          message: "That account did not share an email address. Use another account, or sign in with email.",
+        };
+      }
+      if (result.status !== "OK") {
+        return { success: false, message: result.reason || "This account cannot sign in here. Contact an administrator." };
+      }
+      // Link to the local profile. If that fails (for example an email account already
+      // uses this address), end the session and show the API's reason.
+      const res = await apiFetch("/v1/auth/me");
+      if (!res.ok) {
+        await Session.signOut();
+        setUser(null);
+        return { success: false, message: res.error || "This account cannot sign in here. Contact an administrator." };
+      }
+      const profile = toUser(res.data.user);
+      setUser(profile);
+      const next = sessionStorage.getItem(SOCIAL_NEXT_KEY);
+      sessionStorage.removeItem(SOCIAL_NEXT_KEY);
+      return { success: true, user: profile, next };
+    } catch (error) {
+      const text = String(error?.message ?? "");
+      if (text.includes("access_denied")) {
+        return { success: false, message: "Sign-in was cancelled at the provider." };
+      }
+      if (/auth state|No state|Auth provider responded/i.test(text)) {
+        return {
+          success: false,
+          message: "This sign-in link has expired or was already used. Start again from the sign-in page.",
+        };
+      }
+      return { success: false, message: networkMessage(error) };
+    }
+  }, []);
+
+  /**
    * Ends the session. With `redirectTo`, the browser goes straight there with a full page load,
    * so a protected page never sees the session vanish and sends the person to sign-in instead.
    */
@@ -137,8 +203,10 @@ export function AuthProvider({ children }) {
       register,
       logout,
       refresh,
+      socialSignIn,
+      completeSocialSignIn,
     }),
-    [user, loading, login, register, logout, refresh],
+    [user, loading, login, register, logout, refresh, socialSignIn, completeSocialSignIn],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

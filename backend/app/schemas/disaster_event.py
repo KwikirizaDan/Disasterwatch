@@ -251,3 +251,15 @@ class ResponseAssignmentUpdate(BaseModel):
     due_at: datetime | None = None
     notes: str | None = Field(default=None, max_length=5000)
     completion_notes: str | None = Field(default=None, max_length=5000)
+
+
+class RelatedEventOut(BaseModel):
+    event: DisasterEventOut
+    same_district: bool
+    same_hazard: bool
+
+
+class RelatedEventList(BaseModel):
+    #: ``graph`` when Neo4j answered, ``database`` for the PostgreSQL fallback.
+    source: Literal["graph", "database"]
+    items: list[RelatedEventOut]

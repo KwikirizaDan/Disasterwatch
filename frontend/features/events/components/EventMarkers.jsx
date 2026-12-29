@@ -4,13 +4,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import { Marker, useMap } from "react-leaflet";
-import { useQuery } from "@tanstack/react-query";
-import { apiQuery, withParams } from "@/lib/query";
+import { useMapEvents } from "../hooks/useMapEvents";
 import { isLive, levelOf } from "@/components/dashboard/PingDot";
 import { flight, reducedMotion } from "@/features/maps/lib/motion";
 import { pingIcon } from "../lib/pingIcon";
-
-const hasPoint = (e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitude);
 
 /** One clickable event: the pulsing marker opens the event details page (Enter works too). */
 function EventMarker({ event }) {
@@ -63,12 +60,7 @@ function EventMarker({ event }) {
 export default function EventMarkers({ include, autoFit = true }) {
   const map = useMap();
   const fitted = useRef(false);
-  const events = useQuery({
-    queryKey: ["events", "map"],
-    queryFn: () => apiQuery(withParams("/v1/events", { limit: 100 })),
-    select: (d) => d.items.filter(hasPoint),
-    refetchInterval: 60_000,
-  });
+  const events = useMapEvents();
   const items = useMemo(() => events.data ?? [], [events.data]);
 
   useEffect(() => {

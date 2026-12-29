@@ -4,7 +4,7 @@ from datetime import date
 import uuid
 
 from fastapi import APIRouter, HTTPException, Query, status
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import joinedload
 
 from app.dependencies import AdminUser, DbSession, StaffUser
@@ -19,8 +19,10 @@ from app.schemas.disaster_event import (
     DisasterEventOut,
     DisasterEventUpdate,
     EventStatus,
+    RelatedEventList,
     StaffEventList,
 )
+from app.services.neo4j import related_events, sync_after_commit
 from app.services.notifications import enqueue_event_alerts
 
 
@@ -116,6 +118,64 @@ async def get_event(event_id: uuid.UUID, db: DbSession):
     return event
 
 
+@router.get("/{event_id}/related", response_model=RelatedEventList)
+async def get_related_events(
+    event_id: uuid.UUID, db: DbSession, limit: int = Query(6, ge=1, le=20)
+):
+    """Public events in the same district or with the same hazard.
+
+    Uses the Neo4j graph when it is configured and reachable, else PostgreSQL.
+    Either way the events are read from PostgreSQL, so only public events show.
+    """
+    event = await db.get(DisasterEvent, event_id)
+    if not event or not event.is_active or event.status in {"false_alarm", "archived"}:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
+    public = (
+        DisasterEvent.is_active.is_(True),
+        DisasterEvent.status.not_in(("false_alarm", "archived")),
+        DisasterEvent.id != event_id,
+    )
+    options = (joinedload(DisasterEvent.category), joinedload(DisasterEvent.district))
+    graph = await related_events(event_id, limit)
+    if graph is not None:
+        ids = [uuid.UUID(row["id"]) for row in graph]
+        found = {
+            e.id: e
+            for e in (
+                await db.scalars(
+                    select(DisasterEvent).options(*options).where(DisasterEvent.id.in_(ids), *public)
+                )
+            ).unique()
+        }
+        items = [found[i] for i in ids if i in found]
+        source = "graph"
+    else:
+        links = [DisasterEvent.category_id == event.category_id]
+        if event.district_id:
+            links.append(DisasterEvent.district_id == event.district_id)
+        items = (
+            await db.scalars(
+                select(DisasterEvent)
+                .options(*options)
+                .where(*public, or_(*links))
+                .order_by(DisasterEvent.event_date.desc())
+                .limit(limit)
+            )
+        ).unique().all()
+        source = "database"
+    return {
+        "source": source,
+        "items": [
+            {
+                "event": item,
+                "same_district": bool(event.district_id) and item.district_id == event.district_id,
+                "same_hazard": item.category_id == event.category_id,
+            }
+            for item in items
+        ],
+    }
+
+
 @router.post("/{event_id}/broadcast", status_code=status.HTTP_202_ACCEPTED)
 async def broadcast_event(event_id: uuid.UUID, admin: AdminUser, db: DbSession):
     event = await db.get(DisasterEvent, event_id)
@@ -198,6 +258,7 @@ async def create_event(payload: DisasterEventCreate, staff: StaffUser, db: DbSes
     apply_changes(event, payload, point_field="location")
     db.add(event)
     await db.flush()
+    sync_after_commit(db, event.id)
     return await _load_event(db, event.id)
 
 
@@ -220,6 +281,7 @@ async def update_event(
     elif "status" in payload.model_fields_set:
         event.is_active = True
     await db.flush()
+    sync_after_commit(db, event.id)
     return await _load_event(db, event.id)
 
 
@@ -230,3 +292,4 @@ async def archive_event(event_id: uuid.UUID, admin: AdminUser, db: DbSession):
     event.status = "archived"
     event.is_active = False
     await db.flush()
+    sync_after_commit(db, event.id)

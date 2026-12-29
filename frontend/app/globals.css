@@ -49,6 +49,12 @@
   /* AFD extensions, named the shadcn way (token + -foreground pair). */
   --color-inverse: var(--inverse);
   --color-inverse-foreground: var(--inverse-foreground);
+  --color-footer: var(--footer);
+  --color-footer-foreground: var(--footer-foreground);
+  --color-footer-muted: var(--footer-muted);
+  --color-footer-border: var(--footer-border);
+  --color-footer-card: var(--footer-card);
+  --color-footer-card-foreground: var(--footer-card-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-info: var(--info);
@@ -206,6 +212,13 @@
   /* AFD extensions. */
   --inverse: var(--palette-neutral-900);
   --inverse-foreground: var(--palette-neutral-0);
+  /* Site footer: a deep green band with a raised sage card (AFD-reference-images/footer.jpg). */
+  --footer: var(--palette-green-900);
+  --footer-foreground: var(--palette-neutral-0);
+  --footer-muted: color-mix(in oklab, var(--palette-neutral-0) 72%, var(--palette-green-900));
+  --footer-border: color-mix(in oklab, var(--palette-neutral-0) 14%, var(--palette-green-900));
+  --footer-card: var(--palette-sage-200);
+  --footer-card-foreground: var(--palette-green-900);
   --success: var(--palette-ok);
   --success-foreground: var(--palette-neutral-0);
   --info: var(--palette-blue-700);
@@ -273,6 +286,12 @@
 
   --inverse: var(--palette-ink-100);
   --inverse-foreground: var(--palette-ink-900);
+  --footer: color-mix(in oklab, var(--palette-green-900) 55%, var(--palette-ink-900));
+  --footer-foreground: var(--palette-ink-100);
+  --footer-muted: color-mix(in oklab, var(--palette-ink-100) 68%, var(--palette-green-900));
+  --footer-border: color-mix(in oklab, var(--palette-ink-100) 12%, var(--palette-green-900));
+  --footer-card: var(--palette-sage-700);
+  --footer-card-foreground: var(--palette-sage-200);
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
   --shadow-pop: 0 4px 8px rgb(0 0 0 / 0.45), 0 16px 40px rgb(0 0 0 / 0.45);

@@ -52,17 +52,23 @@ const placeIcon = L.divIcon({
 });
 
 /**
- * Flies to `target` ({ lat, lon, bbox?, zoom? }) whenever its `key` changes: to the place's
- * bounding box when it has one, otherwise to the point.
+ * Flies to `target` ({ lat, lon, bbox?, radiusKm?, zoom? }) whenever its `key` changes: to the
+ * place's bounding box, to a ring of `radiusKm` around the point, or to the point.
  */
 function FlyTo({ target }) {
   const map = useMap();
   const key = target?.key;
   useEffect(() => {
     if (!target) return;
+    // On wide screens keep framed areas clear of the search panel (left) and the legend (bottom).
+    const wide = map.getSize().x >= 900;
+    const pad = wide ? { paddingTopLeft: [470, 110], paddingBottomRight: [90, 110] } : { padding: [40, 40] };
     if (target.bbox) {
       const [w, s, e, n] = target.bbox;
-      map.flyToBounds([[s, w], [n, e]], flight(1.6, { padding: [60, 60], maxZoom: 14 }));
+      map.flyToBounds([[s, w], [n, e]], flight(1.6, { ...pad, maxZoom: 14 }));
+    } else if (target.radiusKm) {
+      // The whole search ring around the person, so nearby events are in view.
+      map.flyToBounds(L.latLng(target.lat, target.lon).toBounds(target.radiusKm * 2000), flight(1.6, pad));
     } else {
       map.flyTo([target.lat, target.lon], target.zoom ?? 13, flight(1.6));
     }
@@ -82,9 +88,9 @@ function Ready({ onReady }) {
 
 /**
  * Home map. `me` is the person's GPS position ({ lat, lon, accuracy }), kept in the browser only;
- * `place` is a searched place; `target` is where to fly next.
+ * `place` is a searched place; `target` is where to fly next; `nearKm` draws the "Near you" ring.
  */
-export default function RiskMap({ onReady, me, place, target }) {
+export default function RiskMap({ onReady, me, place, target, nearKm }) {
   const { resolvedTheme } = useTheme();
   const tiles = resolvedTheme === "dark" ? BASEMAPS.dark : BASEMAPS.light;
 
@@ -127,6 +133,14 @@ export default function RiskMap({ onReady, me, place, target }) {
       <EventMarkers include={RISK_CENTER} autoFit={!target} />
       {me && (
         <>
+          {nearKm && (
+            <Circle
+              center={[me.lat, me.lon]}
+              radius={nearKm * 1000}
+              interactive={false}
+              pathOptions={{ color: "#2563eb", weight: 1.5, dashArray: "6 6", fill: false, opacity: 0.8 }}
+            />
+          )}
           <Circle
             center={[me.lat, me.lon]}
             radius={Math.min(me.accuracy, 5000)}

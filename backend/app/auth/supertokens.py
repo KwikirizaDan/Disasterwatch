@@ -18,10 +18,21 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from supertokens_python import InputAppInfo, SupertokensConfig, init
-from supertokens_python.asyncio import get_user
-from supertokens_python.recipe import emailpassword, session
+from supertokens_python.asyncio import get_user, list_users_by_account_info
+from supertokens_python.recipe import emailpassword, session, thirdparty
 from supertokens_python.recipe.emailpassword.interfaces import APIInterface
+from supertokens_python.recipe.thirdparty import (
+    ProviderClientConfig,
+    ProviderConfig,
+    ProviderInput,
+)
+from supertokens_python.recipe.thirdparty.interfaces import (
+    RecipeInterface as ThirdPartyRecipeInterface,
+)
+from supertokens_python.recipe.thirdparty.interfaces import SignInUpNotAllowed
+from supertokens_python.recipe.thirdparty.types import ThirdPartyInfo
 from supertokens_python.types import User
+from supertokens_python.types.base import AccountInfoInput
 
 from app.config import Settings, settings
 from app.models.user_profile import UserProfile
@@ -68,6 +79,111 @@ def _override_email_password_apis(config: Settings):
     return override
 
 
+SIGN_UP_CLOSED = "New accounts are by invitation only. Ask an administrator for access."
+
+
+def social_provider_inputs(config: Settings) -> list[ProviderInput]:
+    """Build provider configs for every social provider with full credentials."""
+    enabled = set(config.social_providers)
+    providers: list[ProviderInput] = []
+    if "google" in enabled:
+        providers.append(
+            ProviderInput(
+                config=ProviderConfig(
+                    third_party_id="google",
+                    clients=[
+                        ProviderClientConfig(
+                            client_id=config.SUPERTOKENS_GOOGLE_CLIENT_ID,
+                            client_secret=config.SUPERTOKENS_GOOGLE_CLIENT_SECRET,
+                        )
+                    ],
+                )
+            )
+        )
+    if "active-directory" in enabled:
+        providers.append(
+            ProviderInput(
+                config=ProviderConfig(
+                    third_party_id="active-directory",
+                    name="Microsoft",
+                    clients=[
+                        ProviderClientConfig(
+                            client_id=config.SUPERTOKENS_MICROSOFT_CLIENT_ID,
+                            client_secret=config.SUPERTOKENS_MICROSOFT_CLIENT_SECRET,
+                            scope=["openid", "email", "profile"],
+                            additional_config={
+                                "directoryId": config.SUPERTOKENS_MICROSOFT_DIRECTORY_ID
+                                or "common"
+                            },
+                        )
+                    ],
+                )
+            )
+        )
+    if "github" in enabled:
+        providers.append(
+            ProviderInput(
+                config=ProviderConfig(
+                    third_party_id="github",
+                    clients=[
+                        ProviderClientConfig(
+                            client_id=config.SUPERTOKENS_GITHUB_CLIENT_ID,
+                            client_secret=config.SUPERTOKENS_GITHUB_CLIENT_SECRET,
+                        )
+                    ],
+                )
+            )
+        )
+    return providers
+
+
+def _override_third_party_functions(config: Settings):
+    def override(original: ThirdPartyRecipeInterface) -> ThirdPartyRecipeInterface:
+        original_sign_in_up = original.sign_in_up
+
+        async def sign_in_up(
+            third_party_id,
+            third_party_user_id,
+            email,
+            is_verified,
+            oauth_tokens,
+            raw_user_info_from_provider,
+            session,
+            should_try_linking_with_session_user,
+            tenant_id,
+            user_context,
+        ):
+            if not config.SUPERTOKENS_ALLOW_SIGN_UP:
+                # When sign-up is closed, a social login may only reach an
+                # account that already exists for this provider identity.
+                existing = await list_users_by_account_info(
+                    tenant_id,
+                    AccountInfoInput(
+                        third_party=ThirdPartyInfo(third_party_user_id, third_party_id)
+                    ),
+                    user_context=user_context,
+                )
+                if not existing:
+                    return SignInUpNotAllowed(SIGN_UP_CLOSED)
+            return await original_sign_in_up(
+                third_party_id,
+                third_party_user_id,
+                email,
+                is_verified,
+                oauth_tokens,
+                raw_user_info_from_provider,
+                session,
+                should_try_linking_with_session_user,
+                tenant_id,
+                user_context,
+            )
+
+        original.sign_in_up = sign_in_up
+        return original
+
+    return override
+
+
 def init_supertokens(config: Settings = settings) -> None:
     """Initialise the SuperTokens SDK once per process.
 
@@ -85,6 +201,16 @@ def init_supertokens(config: Settings = settings) -> None:
             ),
         ),
     ]
+    providers = social_provider_inputs(config)
+    if providers:
+        recipe_list.append(
+            thirdparty.init(
+                sign_in_and_up_feature=thirdparty.SignInAndUpFeature(providers=providers),
+                override=thirdparty.ThirdPartyOverrideConfig(
+                    functions=_override_third_party_functions(config),
+                ),
+            )
+        )
     if config.SUPERTOKENS_PHONE_LOGIN_ENABLED:
         from app.auth.otp import passwordless_recipe
 

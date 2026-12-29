@@ -3,7 +3,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -49,6 +49,9 @@ class DistrictForecastOut(BaseModel):
     condition: str | None
     summary: str | None
     model: str
+    source: str
+    wind_speed_kmh: Decimal | None = None
+    forecast_data: dict[str, Any] = Field(default_factory=dict)
 
 
 class DistrictForecastList(BaseModel):

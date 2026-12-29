@@ -18,33 +18,42 @@ export const PRIMARY_NAV = [
   { label: "Report", href: "/report", icon: Send, match: (p) => p.startsWith("/report") },
 ];
 
-export const FOOTER_NAV = [
-  {
-    heading: "Product",
+/**
+ * Footer link columns (AFD-reference-images/footer.jpg): two on the left of the sign-up card and
+ * one on the right. Only routes that exist are listed.
+ */
+export const FOOTER_NAV = {
+  left: [
+    {
+      heading: "Explore",
+      links: [
+        { label: "Live risk map", href: "/" },
+        { label: "Active alerts", href: "/alerts" },
+        { label: "Map styles", href: "/maps" },
+        { label: "Report an incident", href: "/report" },
+      ],
+    },
+    {
+      heading: "Learn",
+      links: [
+        { label: "About us", href: "/about" },
+        { label: "Research", href: "/research" },
+        { label: "Documents", href: "/documents" },
+        { label: "Action plan", href: "/action-plan" },
+        { label: "Disputed items", href: "/disputed-items" },
+      ],
+    },
+  ],
+  right: {
+    heading: "Your account",
     links: [
-      { label: "Live map", href: "/live" },
-      { label: "Report an incident", href: "/report" },
-      { label: "Subscribe to alerts", href: "/alerts" },
-      { label: "My places", href: "/my" },
-    ],
-  },
-  {
-    heading: "For organizations",
-    links: [
-      { label: "Developers and API", href: "/developers" },
-      { label: "Staff console", href: "/staff" },
       { label: "Sign in", href: "/login" },
+      { label: "Create an account", href: "/register" },
+      { label: "Staff dashboard", href: "/dashboard" },
+      { label: "Profile", href: "/profile" },
     ],
   },
-  {
-    heading: "About",
-    links: [
-      { label: "About Action For Disaster", href: "/about" },
-      { label: "Privacy", href: "/privacy" },
-      { label: "Terms", href: "/terms" },
-    ],
-  },
-];
+};
 
 /** Maps the legacy `active` label prop on <SiteHeader> to the pathname-based matching. */
 export function isActive(item, pathname) {
