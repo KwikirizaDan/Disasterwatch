@@ -1,4 +1,8 @@
-"""Phone one-time-code login (SuperTokens ``passwordless`` recipe).
+"""Phone codes and email sign-in links (SuperTokens ``passwordless`` recipe).
+
+Phones get a one-time code by SMS (EgoSMS). Email addresses get a sign-in
+link plus the same code (Resend), so the link can be opened on another device
+or the code typed in.
 
 Abuse controls from docs/AUTH.md section 3, layered on top of the recipe:
 
@@ -7,7 +11,8 @@ Abuse controls from docs/AUTH.md section 3, layered on top of the recipe:
 - 5-minute code lifetime and 5 attempts, enforced by the SuperTokens core
   (``PASSWORDLESS_CODE_LIFETIME`` / ``PASSWORDLESS_MAX_CODE_INPUT_ATTEMPTS``)
 
-Phone numbers and codes are never logged. Redis keys use an HMAC of the phone.
+Phone numbers, email addresses, links and codes are never logged. Redis keys
+use an HMAC of the phone number or email address.
 """
 
 from __future__ import annotations
@@ -20,16 +25,24 @@ from typing import Any, Awaitable, Callable, Protocol
 import phonenumbers
 import structlog
 from redis.asyncio import Redis
+from supertokens_python.ingredients.emaildelivery.types import (
+    EmailDeliveryConfig,
+    EmailDeliveryInterface,
+)
 from supertokens_python.ingredients.smsdelivery.types import (
     SMSDeliveryConfig,
     SMSDeliveryInterface,
 )
 from supertokens_python.recipe import passwordless
 from supertokens_python.recipe.passwordless.interfaces import APIInterface, APIOptions
-from supertokens_python.recipe.passwordless.types import PasswordlessLoginSMSTemplateVars
+from supertokens_python.recipe.passwordless.types import (
+    PasswordlessLoginEmailTemplateVars,
+    PasswordlessLoginSMSTemplateVars,
+)
 from supertokens_python.types.response import GeneralErrorResponse
 
 from app.config import Settings, settings
+from app.services.email import email_configured, send_email, sign_in_email
 from app.services.sms import send_sms, sms_configured
 
 logger = structlog.get_logger(__name__)
@@ -122,6 +135,21 @@ async def check_otp_limits(
     return None
 
 
+SIGN_UP_CLOSED_MESSAGE = (
+    "Email sign-in links are for existing accounts. Ask an administrator for access."
+)
+
+
+async def email_has_account(tenant_id: str, email: str, user_context: dict[str, Any]) -> bool:
+    from supertokens_python.asyncio import list_users_by_account_info
+    from supertokens_python.types.base import AccountInfoInput
+
+    users = await list_users_by_account_info(
+        tenant_id, AccountInfoInput(email=email.strip().lower()), user_context=user_context
+    )
+    return bool(users)
+
+
 def _client_ip(api_options: APIOptions) -> str | None:
     request = getattr(api_options.request, "request", None)
     client = getattr(request, "client", None)
@@ -137,11 +165,16 @@ def make_api_override(counter: Counter, config: Settings = settings):
             email, phone_number, session, should_try_linking_with_session_user,
             tenant_id, api_options, user_context,
         ):
+            contact = phone_number or (email.strip().lower() if email else None)
             error = await check_otp_limits(
-                counter, phone=phone_number, ip=_client_ip(api_options), config=config
+                counter, phone=contact, ip=_client_ip(api_options), config=config
             )
             if error:
                 return GeneralErrorResponse(error)
+            if email and not config.SUPERTOKENS_ALLOW_SIGN_UP and not await email_has_account(
+                tenant_id, email, user_context
+            ):
+                return GeneralErrorResponse(SIGN_UP_CLOSED_MESSAGE)
             return await original_create(
                 email, phone_number, session, should_try_linking_with_session_user,
                 tenant_id, api_options, user_context,
@@ -203,6 +236,50 @@ class EgoSmsCodeDelivery(SMSDeliveryInterface[PasswordlessLoginSMSTemplateVars])
         await self._sender(template_vars.phone_number, message)
 
 
+class ResendLinkDelivery(EmailDeliveryInterface[PasswordlessLoginEmailTemplateVars]):
+    def __init__(
+        self,
+        config: Settings = settings,
+        sender: Callable[..., Awaitable[Any]] = send_email,
+    ) -> None:
+        self._config = config
+        self._sender = sender
+
+    async def send_email(
+        self, template_vars: PasswordlessLoginEmailTemplateVars, user_context: dict[str, Any]
+    ) -> None:
+        if self._sender is send_email and not email_configured():
+            if self._config.is_production:
+                raise RuntimeError("Email provider is not configured")
+            # Development without Resend: use SUPERTOKENS_DEV_FIXED_OTP as the code.
+            logger.info("sign_in_email_skipped_no_provider")
+            return
+        minutes = max(1, template_vars.code_life_time // 60_000)
+        subject, html, text = sign_in_email(
+            template_vars.url_with_link_code, template_vars.user_input_code, minutes
+        )
+        await self._sender(
+            template_vars.email,
+            subject,
+            html,
+            text,
+            # One email per code: a retried send must not deliver twice.
+            idempotency_key=f"sign-in/{template_vars.pre_auth_session_id}/{template_vars.user_input_code}",
+        )
+
+
+def contact_config(config: Settings = settings):
+    phone = config.SUPERTOKENS_PHONE_LOGIN_ENABLED
+    email = config.SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED
+    if phone and email:
+        return passwordless.ContactEmailOrPhoneConfig(
+            validate_phone_number=make_phone_validator(config),
+        )
+    if email:
+        return passwordless.ContactEmailOnlyConfig()
+    return passwordless.ContactPhoneOnlyConfig(validate_phone_number=make_phone_validator(config))
+
+
 def passwordless_recipe(config: Settings = settings, counter: Counter | None = None):
     counter = counter or RedisCounter(config.REDIS_URL)
 
@@ -211,12 +288,13 @@ def passwordless_recipe(config: Settings = settings, counter: Counter | None = N
     async def dev_fixed_code(_tenant_id: str, _user_context: dict[str, Any]) -> str:
         return fixed_code
 
+    email = config.SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED
     return passwordless.init(
-        flow_type="USER_INPUT_CODE",
-        contact_config=passwordless.ContactPhoneOnlyConfig(
-            validate_phone_number=make_phone_validator(config),
-        ),
+        # SMS carries only the code; email carries the link and the code.
+        flow_type="USER_INPUT_CODE_AND_MAGIC_LINK" if email else "USER_INPUT_CODE",
+        contact_config=contact_config(config),
         sms_delivery=SMSDeliveryConfig(service=EgoSmsCodeDelivery(config)),
+        email_delivery=EmailDeliveryConfig(service=ResendLinkDelivery(config)) if email else None,
         get_custom_user_input_code=dev_fixed_code if fixed_code else None,
         override=passwordless.InputOverrideConfig(apis=make_api_override(counter, config)),
     )

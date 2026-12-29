@@ -133,6 +133,7 @@ def test_fixed_dev_code_is_rejected_in_production():
             _env_file=None, APP_ENV="production", APP_SECRET_KEY="x" * 40,
             SUPERTOKENS_API_KEY="k", SUPERTOKENS_API_DOMAIN="https://api.example.org",
             SUPERTOKENS_WEBSITE_DOMAIN="https://example.org", SUPERTOKENS_DEV_FIXED_OTP="111111",
+            RESEND_API_KEY="re_k", EMAIL_FROM="AFD <a@example.org>",
         )
 
 

@@ -25,7 +25,7 @@ CHANNEL_JOBS = {
     "sms": "send_sms_alert",
     "whatsapp": "send_whatsapp_alert",
     "telegram": "send_telegram_alert",
-    "email": "send_generic_alert",
+    "email": "send_email_alert",
     "push": "send_generic_alert",
 }
 

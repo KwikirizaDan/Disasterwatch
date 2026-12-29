@@ -66,6 +66,8 @@ class Settings(BaseSettings):
     SUPERTOKENS_AUTO_PROVISION_USERS: bool = True
     # Phone one-time-code login (passwordless recipe) for public users.
     SUPERTOKENS_PHONE_LOGIN_ENABLED: bool = True
+    # Email sign-in links and codes (passwordless recipe), sent through Resend.
+    SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED: bool = True
     # Development only, when no SMS provider is configured: every code is this value.
     SUPERTOKENS_DEV_FIXED_OTP: str = ""
     # Social sign-in. A provider shows on the login page only when its client ID
@@ -83,6 +85,13 @@ class Settings(BaseSettings):
     OTP_PER_PHONE_PER_HOUR: int = Field(default=3, ge=1)
     OTP_PER_IP_PER_HOUR: int = Field(default=10, ge=1)
     OTP_DAILY_LIMIT: int = Field(default=500, ge=1)
+
+    # Resend (https://resend.com) delivers sign-in links and alert emails.
+    # EMAIL_FROM must use a domain verified in Resend, e.g. "Action For Disaster <alerts@example.org>".
+    RESEND_API_KEY: str = ""
+    RESEND_BASE_URL: str = "https://api.resend.com"
+    EMAIL_FROM: str = ""
+    EMAIL_REPLY_TO: str = ""
 
     EGOSMS_USERNAME: str = ""
     EGOSMS_PASSWORD: str = ""
@@ -199,6 +208,12 @@ class Settings(BaseSettings):
                 raise ValueError("production requires a strong APP_SECRET_KEY value")
             if not self.SUPERTOKENS_API_KEY:
                 raise ValueError("production requires SUPERTOKENS_API_KEY")
+            if self.SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED and not (
+                self.RESEND_API_KEY and self.EMAIL_FROM
+            ):
+                raise ValueError(
+                    "email sign-in links need RESEND_API_KEY and EMAIL_FROM in production"
+                )
             if self.SUPERTOKENS_DEV_FIXED_OTP:
                 raise ValueError("SUPERTOKENS_DEV_FIXED_OTP must be empty in production")
             for name in ("SUPERTOKENS_API_DOMAIN", "SUPERTOKENS_WEBSITE_DOMAIN"):

@@ -328,13 +328,8 @@ async def send_renewal_reminders() -> dict[str, int]:
 
     redis = await create_pool(RedisSettings.from_dsn(settings.REDIS_URL))
     try:
-        worker_by_channel = {
-            "sms": "send_sms_alert",
-            "whatsapp": "send_whatsapp_alert",
-            "telegram": "send_telegram_alert",
-            "email": "send_generic_alert",
-            "push": "send_generic_alert",
-        }
+        from app.services.notifications import CHANNEL_JOBS as worker_by_channel
+
         for queue_id, channel in delivery_jobs:
             worker_name = worker_by_channel.get(channel)
             if worker_name:

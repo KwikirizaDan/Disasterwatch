@@ -211,7 +211,7 @@ def init_supertokens(config: Settings = settings) -> None:
                 ),
             )
         )
-    if config.SUPERTOKENS_PHONE_LOGIN_ENABLED:
+    if config.SUPERTOKENS_PHONE_LOGIN_ENABLED or config.SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED:
         from app.auth.otp import passwordless_recipe
 
         recipe_list.append(passwordless_recipe(config))

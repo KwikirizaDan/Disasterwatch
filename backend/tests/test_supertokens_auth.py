@@ -138,6 +138,8 @@ def test_production_requires_supertokens_api_key_and_https():
         APP_SECRET_KEY="x" * 40,
         SUPERTOKENS_API_DOMAIN="https://api.example.org",
         SUPERTOKENS_WEBSITE_DOMAIN="https://example.org",
+        RESEND_API_KEY="re_k",
+        EMAIL_FROM="AFD <a@example.org>",
     )
     with pytest.raises(ValidationError, match="SUPERTOKENS_API_KEY"):
         Settings(**base)

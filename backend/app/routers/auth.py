@@ -32,6 +32,8 @@ async def list_sign_in_providers() -> dict[str, object]:
     return {
         "social": settings.social_providers,
         "sign_up_open": settings.SUPERTOKENS_ALLOW_SIGN_UP,
+        "email_link": settings.SUPERTOKENS_EMAIL_LINK_LOGIN_ENABLED,
+        "phone_code": settings.SUPERTOKENS_PHONE_LOGIN_ENABLED,
     }
 
 

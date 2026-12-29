@@ -3,6 +3,7 @@ import SuperTokens from "supertokens-web-js";
 import Session from "supertokens-web-js/recipe/session";
 import EmailPassword from "supertokens-web-js/recipe/emailpassword";
 import ThirdParty from "supertokens-web-js/recipe/thirdparty";
+import Passwordless from "supertokens-web-js/recipe/passwordless";
 import { API_BASE_URL } from "@/lib/api";
 
 let started = false;
@@ -20,7 +21,7 @@ export function initSuperTokens() {
       apiDomain: API_BASE_URL,
       apiBasePath: "/auth",
     },
-    recipeList: [Session.init(), EmailPassword.init(), ThirdParty.init()],
+    recipeList: [Session.init(), EmailPassword.init(), ThirdParty.init(), Passwordless.init()],
   });
   started = true;
 }

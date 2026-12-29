@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import Session from "supertokens-web-js/recipe/session";
 import EmailPassword from "supertokens-web-js/recipe/emailpassword";
 import ThirdParty from "supertokens-web-js/recipe/thirdparty";
+import Passwordless from "supertokens-web-js/recipe/passwordless";
 import { apiFetch } from "@/lib/api";
 import { initSuperTokens } from "./supertokens";
 
@@ -44,8 +45,26 @@ async function loadProfile() {
   return res.ok ? toUser(res.data.user) : null;
 }
 
-/** Where to land after a social sign-in round trip (kept for this tab only). */
+/** Where to land after a social or email-link sign-in round trip (kept for this tab only). */
 const SOCIAL_NEXT_KEY = "afd:social-next";
+
+/**
+ * After SuperTokens signs someone in, load the local profile. If it cannot be linked
+ * (for example a password account already uses this email), end the session and say why.
+ */
+async function linkProfile(setUser) {
+  const res = await apiFetch("/v1/auth/me");
+  if (!res.ok) {
+    await Session.signOut();
+    setUser(null);
+    return { success: false, message: res.error || "This account cannot sign in here. Contact an administrator." };
+  }
+  const profile = toUser(res.data.user);
+  setUser(profile);
+  const next = sessionStorage.getItem(SOCIAL_NEXT_KEY);
+  sessionStorage.removeItem(SOCIAL_NEXT_KEY);
+  return { success: true, user: profile, next };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -150,19 +169,7 @@ export function AuthProvider({ children }) {
       if (result.status !== "OK") {
         return { success: false, message: result.reason || "This account cannot sign in here. Contact an administrator." };
       }
-      // Link to the local profile. If that fails (for example an email account already
-      // uses this address), end the session and show the API's reason.
-      const res = await apiFetch("/v1/auth/me");
-      if (!res.ok) {
-        await Session.signOut();
-        setUser(null);
-        return { success: false, message: res.error || "This account cannot sign in here. Contact an administrator." };
-      }
-      const profile = toUser(res.data.user);
-      setUser(profile);
-      const next = sessionStorage.getItem(SOCIAL_NEXT_KEY);
-      sessionStorage.removeItem(SOCIAL_NEXT_KEY);
-      return { success: true, user: profile, next };
+      return await linkProfile(setUser);
     } catch (error) {
       const text = String(error?.message ?? "");
       if (text.includes("access_denied")) {
@@ -176,6 +183,77 @@ export function AuthProvider({ children }) {
       }
       return { success: false, message: networkMessage(error) };
     }
+  }, []);
+
+  /** Emails a sign-in link and code. The attempt is remembered in this browser for resends. */
+  const sendEmailLink = useCallback(async (email, next) => {
+    initSuperTokens();
+    try {
+      const result = await Passwordless.createCode({ email: email.trim() });
+      if (result.status !== "OK") {
+        return { success: false, message: result.reason || "This email cannot sign in here. Contact an administrator." };
+      }
+      if (next) sessionStorage.setItem(SOCIAL_NEXT_KEY, next);
+      else sessionStorage.removeItem(SOCIAL_NEXT_KEY);
+      return { success: true };
+    } catch (error) {
+      return { success: false, message: networkMessage(error) };
+    }
+  }, []);
+
+  /** Sends a fresh link and code for the attempt in progress. */
+  const resendEmailLink = useCallback(async () => {
+    initSuperTokens();
+    try {
+      const result = await Passwordless.resendCode();
+      if (result.status === "RESTART_FLOW_ERROR") {
+        return { success: false, restart: true, message: "That sign-in attempt has ended. Enter your email again." };
+      }
+      return { success: true };
+    } catch (error) {
+      return { success: false, message: networkMessage(error) };
+    }
+  }, []);
+
+  /**
+   * Signs in with the code typed from the email, or (no code) with the link in the
+   * current URL on /auth/verify. Works on another device than the one that asked.
+   */
+  const finishEmailSignIn = useCallback(async (code) => {
+    initSuperTokens();
+    try {
+      const result = code
+        ? await Passwordless.consumeCode({ userInputCode: code.trim() })
+        : await Passwordless.consumeCode();
+      switch (result.status) {
+        case "OK":
+          await Passwordless.clearLoginAttemptInfo();
+          return await linkProfile(setUser);
+        case "INCORRECT_USER_INPUT_CODE_ERROR": {
+          const left = result.maximumCodeInputAttempts - result.failedCodeInputAttemptCount;
+          return { success: false, message: `That code is not right. ${left} ${left === 1 ? "try" : "tries"} left.` };
+        }
+        case "EXPIRED_USER_INPUT_CODE_ERROR":
+          return { success: false, message: "That code has expired. Send a new link." };
+        case "RESTART_FLOW_ERROR":
+          await Passwordless.clearLoginAttemptInfo();
+          return {
+            success: false,
+            restart: true,
+            message: "This sign-in link has expired or was already used. Ask for a new one from the sign-in page.",
+          };
+        default:
+          return { success: false, message: result.reason || "This account cannot sign in here. Contact an administrator." };
+      }
+    } catch (error) {
+      return { success: false, message: networkMessage(error) };
+    }
+  }, []);
+
+  /** Forgets the attempt in progress, to start again with another email. */
+  const cancelEmailLink = useCallback(async () => {
+    initSuperTokens();
+    await Passwordless.clearLoginAttemptInfo();
   }, []);
 
   /**
@@ -205,8 +283,12 @@ export function AuthProvider({ children }) {
       refresh,
       socialSignIn,
       completeSocialSignIn,
+      sendEmailLink,
+      resendEmailLink,
+      finishEmailSignIn,
+      cancelEmailLink,
     }),
-    [user, loading, login, register, logout, refresh, socialSignIn, completeSocialSignIn],
+    [user, loading, login, register, logout, refresh, socialSignIn, completeSocialSignIn, sendEmailLink, resendEmailLink, finishEmailSignIn, cancelEmailLink],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
