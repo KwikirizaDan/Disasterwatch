@@ -7,6 +7,7 @@ import { Marker, useMap } from "react-leaflet";
 import { useQuery } from "@tanstack/react-query";
 import { apiQuery, withParams } from "@/lib/query";
 import { isLive, levelOf } from "@/components/dashboard/PingDot";
+import { flight, reducedMotion } from "@/features/maps/lib/motion";
 import { pingIcon } from "../lib/pingIcon";
 
 const hasPoint = (e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitude);
@@ -14,7 +15,23 @@ const hasPoint = (e) => Number.isFinite(e.latitude) && Number.isFinite(e.longitu
 /** One clickable event: the pulsing marker opens the event details page (Enter works too). */
 function EventMarker({ event }) {
   const router = useRouter();
-  const open = () => router.push(`/events/${event.id}`);
+  const map = useMap();
+  const leaving = useRef(false);
+  const href = `/events/${event.id}`;
+  // Dive into the marker, then open the event page. Reduced motion skips straight to the page.
+  const open = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    router.prefetch(href);
+    if (reducedMotion()) return router.push(href);
+    const go = () => router.push(href);
+    const fallback = setTimeout(go, 1300);
+    map.once("moveend", () => {
+      clearTimeout(fallback);
+      go();
+    });
+    map.flyTo([event.latitude, event.longitude], Math.min(Math.max(map.getZoom() + 3, 13), 15), flight(0.9));
+  };
   const live = isLive(event.status);
   const icon = useMemo(() => pingIcon({ severity: event.severity, live }), [event.severity, live]);
   const level = levelOf(event.severity);
@@ -43,7 +60,7 @@ function EventMarker({ event }) {
  * Live public events as clickable radar markers. On first load the view widens to take in every
  * event and `include` (e.g. the pilot area), so markers outside the starting view are not missed.
  */
-export default function EventMarkers({ include }) {
+export default function EventMarkers({ include, autoFit = true }) {
   const map = useMap();
   const fitted = useRef(false);
   const events = useQuery({
@@ -55,12 +72,17 @@ export default function EventMarkers({ include }) {
   const items = useMemo(() => events.data ?? [], [events.data]);
 
   useEffect(() => {
-    if (fitted.current || !items.length) return;
-    fitted.current = true;
+    // Skip once the person's location or a searched place has taken over the view.
+    if (fitted.current || !autoFit || !items.length) return;
     const bounds = L.latLngBounds(items.map((e) => [e.latitude, e.longitude]));
     if (include) bounds.extend(include);
-    map.fitBounds(bounds, { padding: [80, 80], maxZoom: 12, animate: false });
-  }, [items, include, map]);
+    // Fly out from the starting view to take in every event (a jump under reduced motion).
+    const timer = setTimeout(() => {
+      fitted.current = true;
+      map.flyToBounds(bounds, flight(1.8, { padding: [80, 80], maxZoom: 12 }));
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [items, include, map, autoFit]);
 
   return items.map((event) => <EventMarker key={event.id} event={event} />);
 }

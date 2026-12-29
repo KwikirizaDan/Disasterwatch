@@ -4,10 +4,11 @@ import "leaflet/dist/leaflet.css";
 import { useEffect, useMemo, useState } from "react";
 import L from "leaflet";
 import { Circle, GeoJSON, MapContainer, Marker, TileLayer, useMap } from "react-leaflet";
-import { Map as MapIcon, Satellite } from "lucide-react";
+import { Focus, Map as MapIcon, Satellite } from "lucide-react";
 import { cn } from "cn";
 import { isLive, severityColor } from "@/components/dashboard/PingDot";
 import { MAPBOX_TOKEN, mapboxTileUrl } from "@/features/maps/lib/mapStyles";
+import { flight, SMOOTH_ZOOM } from "@/features/maps/lib/motion";
 import { pingIcon } from "../lib/pingIcon";
 import { RING_BANDS, formatDistance, reachMetres } from "../lib/impactArea";
 
@@ -33,12 +34,21 @@ const BASEMAP = {
 };
 const MAX_ZOOM = 18;
 
-/** Fits the view to the affected area (or rings), with room around it. */
-function FitTo({ bounds }) {
+/**
+ * Flies in from the wider region to the affected area (or rings), or to the point when there is
+ * no area. Runs on load and again whenever `replay` changes. Jumps instead under reduced motion.
+ */
+function FlyIn({ bounds, position, zoom, replay }) {
   const map = useMap();
+  const [lat, lon] = position;
   useEffect(() => {
-    if (bounds?.isValid()) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15, animate: false });
-  }, [map, bounds]);
+    // A short pause lets the first tiles paint so the flight has something to fly over.
+    const timer = setTimeout(() => {
+      if (bounds?.isValid()) map.flyToBounds(bounds, flight(1.8, { padding: [40, 40], maxZoom: 15 }));
+      else map.flyTo([lat, lon], zoom, flight(1.8));
+    }, replay ? 0 : 350);
+    return () => clearTimeout(timer);
+  }, [map, bounds, lat, lon, zoom, replay]);
   return null;
 }
 
@@ -49,6 +59,7 @@ function FitTo({ bounds }) {
  */
 export default function EventMap({ position, severity, status, hazard, area, exact = true, label, zoom = 11 }) {
   const [layer, setLayer] = useState("satellite");
+  const [replay, setReplay] = useState(0);
   const base = BASEMAP[layer];
   const color = severityColor(severity);
   const icon = useMemo(() => pingIcon({ severity, live: isLive(status), selected: true }), [severity, status]);
@@ -70,10 +81,11 @@ export default function EventMap({ position, severity, status, hazard, area, exa
     <div className="relative h-full w-full">
       <MapContainer
         center={position}
-        zoom={zoom}
+        zoom={7}
         minZoom={4}
         maxZoom={MAX_ZOOM}
         scrollWheelZoom={false}
+        {...SMOOTH_ZOOM}
         className="h-full w-full"
         aria-label={label}
       >
@@ -111,7 +123,7 @@ export default function EventMap({ position, severity, status, hazard, area, exa
           ))}
 
         <Marker position={position} icon={icon} title={label} alt={label} keyboard={false} />
-        <FitTo bounds={bounds} />
+        <FlyIn bounds={bounds} position={position} zoom={zoom} replay={replay} />
       </MapContainer>
 
       {/* Basemap switch, top-right over the map. */}
@@ -136,6 +148,14 @@ export default function EventMap({ position, severity, status, hazard, area, exa
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        onClick={() => setReplay((n) => n + 1)}
+        className="absolute top-[3.75rem] right-3 z-[500] flex h-8 items-center gap-1.5 rounded-sm border bg-card/95 px-2.5 text-xs font-medium text-foreground shadow-sm backdrop-blur transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+      >
+        <Focus className="size-3.5" aria-hidden />
+        {area || reach ? "Zoom to area" : "Zoom to event"}
+      </button>
 
       {/* What the shapes mean, bottom-left over the map. */}
       {(area || reach) && (

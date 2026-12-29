@@ -10,6 +10,7 @@ import { MAP_STYLE_BY_ID, mapboxTileUrl } from "@/features/maps/lib/mapStyles";
 import StyleOverlay from "./StyleOverlay";
 import ClusterMarker from "./ClusterMarker";
 import MapControls from "./MapControls";
+import { flight } from "@/features/maps/lib/motion";
 
 // Inhabited world, used for the initial view and to stop panning off into empty space.
 const WORLD_VIEW = [
@@ -56,6 +57,18 @@ function FillWidth() {
     map.on("resize", fit);
     return () => map.off("resize", fit);
   }, [map]);
+  return null;
+}
+
+/** Flies to the selected cluster, closer in than the world view (a jump under reduced motion). */
+function FlyToSelected({ marker }) {
+  const map = useMap();
+  const lat = marker?.coords[1];
+  const lon = marker?.coords[0];
+  useEffect(() => {
+    if (lat == null || lon == null) return;
+    map.flyTo([lat, lon], Math.max(map.getZoom(), 5), flight(1.4));
+  }, [map, lat, lon]);
   return null;
 }
 
@@ -117,6 +130,8 @@ export default function LeafletMap({ markers, selectedId, onSelect, isFullscreen
       {markers.map((m) => (
         <ClusterMarker key={m.id} cluster={m} selected={m.id === selectedId} delay={m.delay} onSelect={onSelect} />
       ))}
+
+      <FlyToSelected marker={markers.find((m) => m.id === selectedId)} />
 
       <MapControls isFullscreen={isFullscreen} onToggleFullscreen={onToggleFullscreen} />
     </MapContainer>
