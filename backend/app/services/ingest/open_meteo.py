@@ -15,7 +15,7 @@ from app.models.data_source import DataSource
 from app.models.district import District
 from app.models.district_forecast import DistrictForecast
 from app.models.weather_snapshot import WeatherSnapshot
-from app.services.ingest.base import BaseIngestService
+from app.services.ingest.base import BaseIngestService, IngestRecord
 from app.utils.geo import wkt_point
 
 
@@ -23,6 +23,13 @@ class OpenMeteoIngest(BaseIngestService):
     slug = "open-meteo"
     name = "Open-Meteo"
     source_type = "weather"
+
+    async def fetch(self) -> list[IngestRecord]:
+        """Open-Meteo yields weather snapshots and forecasts, not events.
+
+        ``run`` stores those per district, so the event pipeline gets nothing.
+        """
+        return []
 
     async def run(self) -> dict[str, int]:
         counts = {"districts": 0, "observations": 0, "forecasts": 0, "failed": 0}

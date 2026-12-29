@@ -18,3 +18,20 @@ def test_risk_levels():
     assert risk_level(Decimal("45")) == "elevated"
     assert risk_level(Decimal("65")) == "high"
     assert risk_level(Decimal("85")) == "critical"
+
+
+def test_every_scheduled_ingest_service_can_be_created():
+    """The scheduler builds each service at start-up; an abstract one crashes it."""
+    import asyncio
+
+    from app.services.ingest import (
+        FAOGIEWSIngest,
+        OpenMeteoIngest,
+        ReliefWebIngest,
+        WHOAlertsIngest,
+    )
+    from app.services.ingest.eonet import EONETIngest
+
+    for service in (EONETIngest, FAOGIEWSIngest, OpenMeteoIngest, ReliefWebIngest, WHOAlertsIngest):
+        service()
+    assert asyncio.run(OpenMeteoIngest().fetch()) == []
