@@ -10,7 +10,7 @@ export const metadata = {
 export default async function EventPage({ params }) {
   const { id } = await params;
   return (
-    <PageShell>
+    <PageShell width="full">
       <EventDetails id={id} />
     </PageShell>
   );

@@ -3,7 +3,7 @@
 import uuid
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -70,6 +70,8 @@ class DisasterEventOut(DisasterEventBrief):
     ai_summary: str | None = None
     response_status: str
     is_active: bool
+    #: Staff-mapped affected area as GeoJSON (Polygon, lon/lat), when one has been drawn.
+    affected_area_geojson: dict[str, Any] | None = None
     created_at: datetime
     updated_at: datetime
 

@@ -267,6 +267,20 @@ class DisasterEvent(Base):
         return coordinates[0] if coordinates is not None else None
 
     @property
+    def affected_area_geojson(self) -> dict[str, Any] | None:
+        """The mapped affected area as a GeoJSON Polygon (lon/lat), or None when staff have not drawn one."""
+
+        if self.affected_area is None:
+            return None
+        try:
+            from geoalchemy2.shape import to_shape
+            from shapely.geometry import mapping
+
+            return dict(mapping(to_shape(self.affected_area)))
+        except (AttributeError, TypeError, ValueError):
+            return None
+
+    @property
     def lat(self) -> float | None:
         return self.latitude
 

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Bell, ChevronRight, Inbox } from "lucide-react";
 import CommandMenu from "@/components/layout/CommandMenu";
+import { ThemeMenuButton } from "@/components/layout/ThemeSwitcher";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -43,6 +44,7 @@ function HeaderActions() {
       <div className="md:hidden">
         <CommandMenu />
       </div>
+      <ThemeMenuButton />
       <HeaderIcon href="/alerts" label="Active alerts" icon={Bell} />
       {isStaff && <HeaderIcon href="/admin/reports" label={waiting ? `${waiting} field reports to review` : "Field reports"} icon={Inbox} dot={waiting > 0} />}
       <Link href="/profile" aria-label="Your profile" className="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">

@@ -12,6 +12,7 @@ import { MAPBOX_TOKEN, MAP_STYLE_BY_ID, mapboxTileUrl } from "@/features/maps/li
 const HAZARD_TERRAIN = MAP_STYLE_BY_ID["hazard-terrain"];
 
 import { RISK_CENTER } from "../lib/riskArea";
+import EventMarkers from "@/features/events/components/EventMarkers";
 
 /**
  * Overlapping risk zones, drawn largest first so the hotter cores sit on top
@@ -54,7 +55,7 @@ export default function RiskMap({ onReady }) {
       zoomControl={false}
       attributionControl
       className="h-full w-full"
-      aria-label="Flood risk map of Kampala (sample data)"
+      aria-label="Flood risk map with live disaster events. Select an event marker to open its details."
     >
       {MAPBOX_TOKEN ? (
         <TileLayer
@@ -79,7 +80,8 @@ export default function RiskMap({ onReady }) {
           pathOptions={{ stroke: false, fillColor: zone.color, fillOpacity: zone.opacity }}
         />
       ))}
-      <Marker position={RISK_CENTER} icon={pin} keyboard={false} />
+      <Marker position={RISK_CENTER} icon={pin} keyboard={false} interactive={false} />
+      <EventMarkers include={RISK_CENTER} />
       <Ready onReady={onReady} />
     </MapContainer>
   );

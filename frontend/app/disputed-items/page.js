@@ -10,6 +10,7 @@ export const metadata = {
 export default function Page() {
   return (
     <PageShell
+      width="full"
       title="Disputed items"
       description="Reports, readings and events someone has questioned, and what reviewers decided."
     >

@@ -3,10 +3,11 @@ import SiteFooter from "./SiteFooter";
 
 /**
  * Standard page frame for content pages: top bar, a titled <main id="main">, footer.
- * `width` is "narrow" for reading pages (line length under 70 characters, DESIGN.md §4).
+ * `width` is "narrow" for reading pages (line length under 70 characters, DESIGN.md §4),
+ * "wide" (default) for most pages, and "full" for map-led pages: at least 80% of the screen.
  */
 export default function PageShell({ title, description, actions, width = "wide", children, footer = true }) {
-  const max = width === "narrow" ? "max-w-3xl" : "max-w-6xl";
+  const max = { narrow: "max-w-3xl", full: "max-w-[max(80vw,72rem)]" }[width] ?? "max-w-6xl";
   return (
     <>
       <SiteHeader />

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown, LayoutDashboard, LogIn, LogOut, Settings, UserPlus, UserRound } from "lucide-react";
 import { homeFor, useAuth } from "@/features/auth/AuthContext";
+import { ThemeSegmented } from "./ThemeSwitcher";
 
 /** Floating control surface: the surface-float utility in app/globals.css. */
 const FLOAT = "surface-float";
@@ -153,6 +154,10 @@ export default function UserMenu() {
                 </button>
               </li>
             </ul>
+            <div className="mt-2 border-t px-1 pt-2">
+              <p className="mb-1.5 px-2 text-xs font-medium text-muted-foreground">Theme</p>
+              <ThemeSegmented />
+            </div>
           </>
         ) : (
           <div className="flex flex-col gap-2 p-2">
@@ -174,6 +179,10 @@ export default function UserMenu() {
               <UserPlus className="h-4 w-4" aria-hidden />
               Sign up with email
             </Link>
+            <div className="mt-1 border-t pt-2">
+              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Theme</p>
+              <ThemeSegmented />
+            </div>
           </div>
         )}
       </div>

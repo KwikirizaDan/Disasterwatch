@@ -9,6 +9,7 @@ export const metadata = {
 export default function Page() {
   return (
     <PageShell
+      width="full"
       title="Research"
       description="Studies, datasets and methods notes behind the risk maps."
     >

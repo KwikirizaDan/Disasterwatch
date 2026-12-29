@@ -9,6 +9,7 @@ export const metadata = {
 export default function Page() {
   return (
     <PageShell
+      width="full"
       title="Documents"
       description="Situation reports, briefs, plans and after-action reviews."
     >

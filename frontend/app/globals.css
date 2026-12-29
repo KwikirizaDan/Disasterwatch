@@ -642,3 +642,13 @@
     animation: none;
   }
 }
+
+/* Leaflet zoom buttons follow the theme (they are white by default, which glares in dark mode). */
+.world-map .leaflet-bar a {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+.world-map .leaflet-bar a:hover {
+  background: var(--muted);
+}

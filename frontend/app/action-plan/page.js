@@ -9,6 +9,7 @@ export const metadata = {
 export default function Page() {
   return (
     <PageShell
+      width="full"
       title="Action plan"
       description="Response actions for live events, who owns them and how far along they are."
     >

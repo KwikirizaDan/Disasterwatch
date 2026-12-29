@@ -137,7 +137,7 @@ export default function EventDetails({ id }) {
       </Link>
 
       <header className="flex flex-wrap items-start gap-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 basis-80 flex-col gap-2">
           <div className="flex items-center gap-3">
             <PingDot severity={e.severity} status={e.status} size={14} />
             <h1 className="text-[26px] leading-tight font-semibold tracking-tight">{e.title}</h1>
@@ -181,10 +181,10 @@ export default function EventDetails({ id }) {
       )}
 
       <div className="grid gap-3 lg:grid-cols-[7fr_3fr]">
-        <Panel title="Where it is" info={where?.exact === false ? "No exact point was recorded, so the map shows the district centre." : "The marker pulses while the event is live."} bodyClassName="overflow-hidden p-0">
+        <Panel title="Where it is" info={where?.exact === false ? "No exact point was recorded, so the map shows the district centre." : "Satellite or street map of the event. Rings show the estimated reach unless staff have mapped the affected area; the marker pulses while the event is live."} bodyClassName="overflow-hidden p-0">
           {where ? (
-            <div className="world-map h-[360px] lg:h-[480px]">
-              <EventMap position={where.at} severity={e.severity} status={e.status} label={`Map of ${e.title}${place ? `, ${place}` : ""}`} zoom={where.exact ? 12 : 10} />
+            <div className="world-map h-[360px] lg:h-[480px] 2xl:h-[560px]">
+              <EventMap position={where.at} severity={e.severity} status={e.status} hazard={e.category?.slug} area={e.affected_area_geojson} exact={where.exact} label={`Map of ${e.title}${place ? `, ${place}` : ""}`} zoom={where.exact ? 12 : 10} />
             </div>
           ) : (
             <div className="flex h-[360px] flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -227,7 +227,7 @@ export default function EventDetails({ id }) {
 
       <Panel title={`Photos (${e.photos.length})`} info="Only photos from reports a reviewer approved and made public.">
         {e.photos.length ? (
-          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
             {e.photos.map((url, i) => (
               <li key={url} className="overflow-hidden rounded-sm border">
                 <a href={photoSrc(url)} target="_blank" rel="noreferrer" className="block focus-visible:outline-2 focus-visible:outline-ring">
