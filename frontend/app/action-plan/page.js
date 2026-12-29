@@ -1,7 +1,18 @@
-import ComingSoon from "@/components/layout/ComingSoon";
+import PageShell from "@/components/layout/PageShell";
+import { ActionPlanBoard } from "@/features/demo/components/Boards";
 
-export const metadata = { title: "Action plan | Action For Disaster" };
+export const metadata = {
+  title: "Action plan | Action For Disaster",
+  description: "Response actions for live events, their owners and progress.",
+};
 
 export default function Page() {
-  return <ComingSoon title="Action plan" description="Response actions, owners and progress for active events." />;
+  return (
+    <PageShell
+      title="Action plan"
+      description="Response actions for live events, who owns them and how far along they are."
+    >
+      <ActionPlanBoard />
+    </PageShell>
+  );
 }

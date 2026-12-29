@@ -9,10 +9,11 @@ import "./charts.css";
 
 /**
  * Thin vertical bars (TanStack Charts), each a light bar for the whole with a dark bar for the
- * part drawn over it from the baseline. `rows` are `{ name, total, part }`, largest first.
+ * part drawn over it from the baseline. `rows` are `{ name, total, part }`.
  */
-export default function SplitBarChart({ rows, label, description, totalLabel, partLabel, height = 260 }) {
-  const sorted = useMemo(() => [...rows].sort((a, b) => b.total - a.total), [rows]);
+export default function SplitBarChart({ rows, label, description, totalLabel, partLabel, height = 260, sort = true }) {
+  // Rankings sort largest first; time series (`sort={false}`) keep their order.
+  const sorted = useMemo(() => (sort ? [...rows].sort((a, b) => b.total - a.total) : rows), [rows, sort]);
   const definition = useMemo(() => {
     const text = (d) => `${d.name}\n${totalLabel}: ${d.total}\n${partLabel}: ${d.part}`;
     return defineChart(

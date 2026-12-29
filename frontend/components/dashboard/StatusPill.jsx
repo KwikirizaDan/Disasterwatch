@@ -26,6 +26,17 @@ const STATUSES = {
   rejected: { tone: "bad" },
   flagged: { tone: "warn", icon: Flag },
   withdrawn: { tone: "muted" },
+  // Documents
+  draft: { tone: "muted" },
+  // Action plan
+  not_started: { tone: "muted", label: "Not started" },
+  in_progress: { tone: "watch", icon: Clock, label: "In progress" },
+  done: { tone: "good", label: "Done" },
+  blocked: { tone: "bad", icon: Ban, label: "Blocked" },
+  // Disputes
+  open: { tone: "warn", icon: Flag },
+  under_review: { tone: "watch", icon: Eye, label: "Under review" },
+  upheld: { tone: "bad", label: "Upheld" },
   // Records and accounts
   inactive: { tone: "muted" },
   turned_off: { tone: "bad", icon: Ban, label: "Turned off" },

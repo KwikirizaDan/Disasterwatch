@@ -1,7 +1,19 @@
-import ComingSoon from "@/components/layout/ComingSoon";
+import PageShell from "@/components/layout/PageShell";
+import { DisputesBoard } from "@/features/demo/components/Boards";
 
-export const metadata = { title: "Disputed items | Action For Disaster" };
+export const metadata = {
+  title: "Disputed items | Action For Disaster",
+  description:
+    "Reports, readings and events someone has questioned, and what reviewers decided.",
+};
 
 export default function Page() {
-  return <ComingSoon title="Disputed items" description="Reports and readings that staff have flagged for review." />;
+  return (
+    <PageShell
+      title="Disputed items"
+      description="Reports, readings and events someone has questioned, and what reviewers decided."
+    >
+      <DisputesBoard />
+    </PageShell>
+  );
 }

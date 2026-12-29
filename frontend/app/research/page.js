@@ -1,7 +1,18 @@
-import ComingSoon from "@/components/layout/ComingSoon";
+import PageShell from "@/components/layout/PageShell";
+import ResearchBoard from "@/features/demo/components/ResearchBoard";
 
-export const metadata = { title: "Research | Action For Disaster" };
+export const metadata = {
+  title: "Research | Action For Disaster",
+  description: "Studies, datasets and methods notes behind the risk maps.",
+};
 
 export default function Page() {
-  return <ComingSoon title="Research" description="Climate and hazard research behind the risk maps." />;
+  return (
+    <PageShell
+      title="Research"
+      description="Studies, datasets and methods notes behind the risk maps."
+    >
+      <ResearchBoard />
+    </PageShell>
+  );
 }
