@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import PingDot from "@/components/dashboard/PingDot";
 import StatusPill from "@/components/dashboard/StatusPill";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -226,8 +228,21 @@ export function useSectionConfig(section) {
         columns: [
           {
             label: "Title",
-            className: "max-w-60 truncate font-medium",
-            render: (r) => r.title,
+            className: "max-w-60 font-medium",
+            value: (r) => r.title,
+            // Events the public can see open their details page; the rest stay plain text.
+            render: (r) =>
+              r.is_active && !["archived", "false_alarm"].includes(r.status) ? (
+                <Link href={`/events/${r.id}`} className="inline-flex max-w-full items-center gap-2.5 hover:underline">
+                  <PingDot severity={r.severity} status={r.status} />
+                  <span className="truncate">{r.title}</span>
+                </Link>
+              ) : (
+                <span className="inline-flex max-w-full items-center gap-2.5">
+                  <PingDot severity={r.severity} status={r.status} />
+                  <span className="truncate">{r.title}</span>
+                </span>
+              ),
           },
           { label: "Category", render: (r) => r.category?.name },
           { label: "District", render: (r) => r.district?.name || "—" },

@@ -1,4 +1,4 @@
-import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono, Public_Sans } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/features/auth/AuthContext";
 import { QueryProvider } from "@/lib/query";
@@ -20,6 +20,13 @@ const bricolage = Bricolage_Grotesque({
   variable: "--font-bricolage",
 });
 
+// Portal labels and figures (after the dashboard reference): a monospace for uppercase labels and numbers.
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-geist-mono",
+});
+
 export const metadata = {
   title: "Action For Disaster | AFD",
   description: "Verified disaster information and practical alerts for communities worldwide. See risk. Take action.",
@@ -35,7 +42,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${publicSans.variable} ${bricolage.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${publicSans.variable} ${bricolage.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="overflow-x-clip font-sans antialiased">
         <QueryProvider>
         <AuthProvider>

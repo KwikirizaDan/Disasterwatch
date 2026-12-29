@@ -17,7 +17,7 @@ export const RowActionsButton = forwardRef(function RowActionsButton({ name, cla
 /** The ⋯ button in a panel's title row, for actions on the whole table. */
 export const PanelMenuButton = forwardRef(function PanelMenuButton({ label, className, ...props }, ref) {
   return (
-    <Button ref={ref} variant="ghost" size="icon-sm" aria-label={label} className={cn("data-[state=open]:bg-card", className)} {...props}>
+    <Button ref={ref} variant="outline" size="icon-sm" aria-label={label} className={cn("size-7 rounded-full bg-card data-[state=open]:bg-muted", className)} {...props}>
       <MoreHorizontal aria-hidden />
     </Button>
   );
@@ -38,7 +38,7 @@ export function PageHeading({ title, description, actions }) {
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="min-w-0">
-        <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
+        <h2 className="text-[26px] leading-tight font-semibold tracking-tight">{title}</h2>
         {description && <p className="mt-0.5 max-w-[70ch] text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="ml-auto flex flex-wrap items-center gap-2">{actions}</div>}

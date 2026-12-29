@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import { CalendarDays, ChevronLeft, ChevronRight, CircleQuestionMark, Images, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import PingDot, { EVENT_LEVEL as LEVEL } from "@/components/dashboard/PingDot";
 import { FIELD } from "@/features/auth/components/AuthScreen";
 import { photoSrc } from "@/lib/api";
 import { apiQuery, withParams } from "@/lib/query";
@@ -12,24 +14,18 @@ import { HAZARD_BY_ID, SEVERITY } from "@/lib/vocab";
 
 const PER_PAGE = 12;
 
-/** Event severity (1–4) in the public severity vocabulary: shape, colour and a plain label. */
-const LEVEL = {
-  1: { label: "Low", sev: "watch" },
-  2: { label: "Moderate", sev: "watch" },
-  3: { label: "High", sev: "warning" },
-  4: { label: "Severe", sev: "critical" },
-};
 /** Category slugs whose hazard icon has a different id. */
 const HAZARD_FOR_SLUG = { wildfire: "fire" };
 
 const dateText = (iso) => new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
-function SeverityChip({ level }) {
+function SeverityChip({ level, status }) {
   const meta = LEVEL[level] ?? LEVEL[2];
   const sev = SEVERITY[meta.sev];
   const Icon = sev.icon;
   return (
     <span className="inline-flex items-center gap-1.5 rounded-sm bg-background/95 px-2 py-1 text-xs font-semibold text-foreground shadow-sm">
+      <PingDot severity={level} status={status} size={8} className="mx-0.5" />
       <Icon className="size-3.5" style={{ color: sev.color, fill: sev.color }} strokeWidth={1.75} aria-hidden />
       {meta.label}
     </span>
@@ -44,7 +40,7 @@ function AlertCard({ event }) {
   const photo = event.photos?.[0];
 
   return (
-    <li className="flex flex-col overflow-hidden rounded-sm border bg-card shadow-card">
+    <li className="group relative flex flex-col overflow-hidden rounded-sm border bg-card shadow-card transition-shadow focus-within:ring-2 focus-within:ring-ring hover:shadow-md">
       <div className="relative aspect-[16/9] bg-muted">
         {photo ? (
           // eslint-disable-next-line @next/next/no-img-element -- reviewed report photo served by the API
@@ -56,7 +52,7 @@ function AlertCard({ event }) {
           </div>
         )}
         <div className="absolute top-2 left-2 flex flex-wrap gap-1.5">
-          <SeverityChip level={event.severity} />
+          <SeverityChip level={event.severity} status={event.status} />
           {event.status === "unverified" && (
             <span className="rounded-sm bg-background/95 px-2 py-1 text-xs font-medium text-foreground shadow-sm">Not yet confirmed</span>
           )}
@@ -73,7 +69,12 @@ function AlertCard({ event }) {
           <HazardIcon className="size-3.5" strokeWidth={1.75} aria-hidden />
           {event.category?.name ?? "Hazard"}
         </p>
-        <h2 className="line-clamp-2 font-display text-base leading-snug font-semibold">{event.title}</h2>
+        <h2 className="line-clamp-2 font-display text-base leading-snug font-semibold">
+          {/* The whole card is the link: the ::after covers it, so the title stays the accessible name. */}
+          <Link href={`/events/${event.id}`} className="outline-none after:absolute after:inset-0 after:content-[''] group-hover:underline">
+            {event.title}
+          </Link>
+        </h2>
         <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm text-muted-foreground">
           {place && (
             <span className="inline-flex items-center gap-1.5">

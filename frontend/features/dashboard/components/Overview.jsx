@@ -18,6 +18,7 @@ import SplitBarChart from "@/components/charts/SplitBarChart";
 import DataTable, { PAGE_SIZE } from "@/components/dashboard/DataTable";
 import KpiCard, { KpiGrid } from "@/components/dashboard/KpiCard";
 import Panel from "@/components/dashboard/Panel";
+import PingDot from "@/components/dashboard/PingDot";
 import StatusPill from "@/components/dashboard/StatusPill";
 import { PageHeading, PanelMenuButton, RowActionsButton, SearchField } from "@/components/dashboard/TableBits";
 import { downloadCsv } from "@/lib/csv";
@@ -61,6 +62,23 @@ function perDay(items, dayOf, days) {
 function weekOnWeek(series) {
   const sum = (a) => a.reduce((n, v) => n + v, 0);
   return sum(series.slice(-7)) - sum(series.slice(-14, -7));
+}
+
+/** The ⋯ menu on a chart panel. */
+function ChartMenu({ label, onDownload, disabled }) {
+  return (
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <PanelMenuButton label={`More for ${label}`} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={onDownload} disabled={disabled}>
+          <Download aria-hidden />
+          Download data as CSV
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 /**
@@ -159,7 +177,19 @@ export default function Overview() {
 
   const columns = useMemo(
     () => [
-      { id: "title", header: "Event", accessorFn: (r) => r.title, sortFn: "text", meta: { label: "Event", searchable: true, className: "max-w-72 truncate font-medium" } },
+      {
+        id: "title",
+        header: "Event",
+        accessorFn: (r) => r.title,
+        sortFn: "text",
+        meta: { label: "Event", searchable: true, className: "max-w-72" },
+        cell: ({ row }) => (
+          <Link href={`/events/${row.original.id}`} className="inline-flex max-w-full items-center gap-2.5 font-medium hover:underline">
+            <PingDot severity={row.original.severity} status={row.original.status} />
+            <span className="truncate">{row.original.title}</span>
+          </Link>
+        ),
+      },
       { id: "category", header: "Hazard", accessorFn: (r) => r.category?.name ?? "", sortFn: "text", meta: { label: "Hazard", searchable: true } },
       {
         id: "district",
@@ -203,9 +233,9 @@ export default function Overview() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem asChild>
-                <Link href="/alerts">
+                <Link href={`/events/${row.original.id}`}>
                   <Eye aria-hidden />
-                  See on the alerts page
+                  Open details
                 </Link>
               </DropdownMenuItem>
               {isStaff && (
@@ -264,15 +294,27 @@ export default function Overview() {
       )}
 
       <div className="grid gap-3 @4xl/main:grid-cols-[2fr_1fr]">
-        <Panel title="Events over time" info="Active events by the date they happened. Dark squares are high or severe.">
+        <Panel
+          title="Events over time"
+          info="Active events by the date they happened. Dark squares are high or severe."
+          actions={
+            <ChartMenu
+              label="events over time"
+              disabled={!buckets.length}
+              onDownload={() =>
+                downloadCsv(`events-over-time-${isoDay(new Date())}.csv`, ["From", "High or severe", "Low or moderate"], buckets.map((b) => [b.key, b.strong, b.rest]))
+              }
+            />
+          }
+        >
           <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
             <p className="flex items-baseline gap-2 text-sm text-muted-foreground">
               Events
-              <span className="font-display text-2xl font-semibold text-foreground tabular-nums">{timeline.isPending ? "…" : inRange}</span>
+              <span className="font-mono text-2xl font-semibold tracking-tight text-foreground tabular-nums">{timeline.isPending ? "…" : inRange}</span>
             </p>
-            <ToggleGroup type="single" value={range} onValueChange={(v) => v && setRange(v)} variant="outline" size="sm" aria-label="Time range" className="ml-auto">
+            <ToggleGroup type="single" value={range} onValueChange={(v) => v && setRange(v)} size="sm" aria-label="Time range" className="ml-auto gap-0.5 rounded-sm bg-muted p-0.5 ring-1 ring-border">
               {Object.entries(RANGES).map(([key, r]) => (
-                <ToggleGroupItem key={key} value={key}>
+                <ToggleGroupItem key={key} value={key} className="h-7 rounded-sm px-3 text-xs text-muted-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs">
                   {r.label}
                 </ToggleGroupItem>
               ))}
@@ -313,9 +355,19 @@ export default function Overview() {
           )}
         </Panel>
 
-        <Panel title="By hazard type" info="Active events per hazard in the same range. The dark part is high or severe.">
+        <Panel
+          title="By hazard type"
+          info="Active events per hazard in the same range. The dark part is high or severe."
+          actions={
+            <ChartMenu
+              label="events by hazard type"
+              disabled={!byHazard.length}
+              onDownload={() => downloadCsv(`events-by-hazard-${isoDay(new Date())}.csv`, ["Hazard", "All events", "High or severe"], byHazard.map((r) => [r.name, r.total, r.part]))}
+            />
+          }
+        >
           <p className="text-sm text-muted-foreground">Hazards in the last {RANGES[range].label}</p>
-          <p className="mb-3 font-display text-2xl font-semibold tabular-nums">{timeline.isPending ? "…" : byHazard.length}</p>
+          <p className="mb-3 font-mono text-2xl font-semibold tracking-tight tabular-nums">{timeline.isPending ? "…" : byHazard.length}</p>
           {timeline.isPending ? (
             <Skeleton className="h-[220px] w-full" />
           ) : timeline.isError ? (

@@ -9,6 +9,8 @@
   --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --font-display: var(--font-bricolage), var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display);
+  /* Portal labels and figures (dashboard reference). */
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* shadcn semantic colours (bg-primary, text-muted-foreground, border-border, ...). */
   --color-background: var(--background);
@@ -483,6 +485,37 @@
   outline-offset: 3px;
 }
 
+/* Live event ping: a dot whose rings ripple out one after another, like a radar ladder.
+   --c = severity colour, --s = dot size. Used in lists, cards and the event page. */
+.afd-ping {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: var(--s, 10px);
+  height: var(--s, 10px);
+}
+.afd-ping > span {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--c);
+}
+.afd-ping > .afd-ping-ring {
+  opacity: 0;
+  animation: radar-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+.afd-ping > .afd-ping-ring:nth-child(2) {
+  animation-delay: 0.8s;
+}
+.afd-ping > .afd-ping-ring:nth-child(3) {
+  animation-delay: 1.6s;
+}
+.afd-ping > .afd-ping-core {
+  box-shadow: 0 0 0 2px var(--card);
+}
+
 @keyframes radar-ping {
   0% {
     transform: scale(1);
@@ -502,7 +535,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dw-ping,
-  .dw-sweep {
+  .dw-sweep,
+  .afd-ping > .afd-ping-ring {
     animation: none;
   }
 }

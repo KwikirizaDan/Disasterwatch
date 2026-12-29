@@ -42,13 +42,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import Panel from "./Panel";
+import Panel, { LABEL } from "./Panel";
 
 export const PAGE_SIZE = 10;
 const PAGE_SIZES = [10, 20, 50];
 
 /** Server lists: the API pages, searches and filters, so the table only shows and hides columns. */
-const serverFeatures = tableFeatures({ rowPaginationFeature, columnVisibilityFeature });
+const serverFeatures = tableFeatures({ rowPaginationFeature, columnVisibilityFeature, rowSelectionFeature });
 /** Client lists (districts, categories, dashboard): sorted, searched and paged in the browser. */
 const clientFeatures = tableFeatures({
   rowPaginationFeature,
@@ -71,9 +71,9 @@ function SortableHeader({ header, table }) {
   const sorted = column.getIsSorted();
   const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ChevronsUpDown;
   return (
-    <Button variant="ghost" size="sm" className="-ml-2.5 h-8 px-2.5 data-[sorted=true]:text-foreground" data-sorted={Boolean(sorted)} onClick={column.getToggleSortingHandler()}>
+    <Button variant="ghost" size="sm" className={cn(LABEL, "-ml-2.5 h-8 gap-1 px-2.5 text-muted-foreground data-[sorted=true]:text-foreground")} data-sorted={Boolean(sorted)} onClick={column.getToggleSortingHandler()}>
       {label}
-      <Icon className="size-3.5 text-muted-foreground" aria-hidden />
+      <Icon className="size-3 text-muted-foreground" aria-hidden />
     </Button>
   );
 }
@@ -100,7 +100,8 @@ const selectColumn = (label) => ({
  *
  * `mode="server"` needs `rowCount`; `mode="client"` filters with `globalFilter` and sorts itself.
  * Columns sort when they have an `accessorFn`; set `meta.label` for the Columns menu.
- * Client tables can be `selectable` (pass `rowSelection` and `onRowSelectionChange`).
+ * Tables can be `selectable` (pass `rowSelection` and `onRowSelectionChange`); server tables select
+ * within the page shown.
  * Give a `title` (and optional `info`, `actions`) to draw it in the portal panel, as every portal
  * table does: title row with search and actions, filters above the rows, pages below.
  */
@@ -130,14 +131,14 @@ export default function DataTable({
   // With a title the table draws the portal panel (dashboard look); without, a plain bordered table.
   const framed = !title;
   const server = mode === "server";
-  const selecting = selectable && !server;
+  const selecting = selectable;
   const allColumns = useMemo(() => (selecting ? [selectColumn(label), ...columns] : columns), [selecting, label, columns]);
   const table = useTable({
     features: server ? serverFeatures : clientFeatures,
     columns: allColumns,
     data: data ?? [],
     getRowId: (row) => row.id,
-    state: server ? { pagination } : { pagination, globalFilter, ...(selecting ? { rowSelection: rowSelection ?? {} } : {}) },
+    state: { pagination, ...(server ? {} : { globalFilter }), ...(selecting ? { rowSelection: rowSelection ?? {} } : {}) },
     onPaginationChange,
     ...(selecting ? { enableRowSelection: true, onRowSelectionChange } : { enableRowSelection: false }),
     manualPagination: server,
@@ -199,7 +200,7 @@ export default function DataTable({
           <div className="absolute inset-x-0 top-0 z-10 h-0.5 animate-pulse bg-primary motion-reduce:animate-none" role="status" aria-label="Updating" />
         )}
         <Table aria-label={label} aria-busy={loading || fetching}>
-          <TableHeader className="bg-muted/60">
+          <TableHeader className="bg-card">
             {table.getHeaderGroups().map((group) => (
               <TableRow key={group.id} className="hover:bg-transparent">
                 {group.headers.map((header) => {
@@ -207,7 +208,7 @@ export default function DataTable({
                   return (
                     <TableHead
                       key={header.id}
-                      className={header.column.columnDef.meta?.headClassName}
+                      className={cn("h-10", server && LABEL, server && "text-muted-foreground", header.column.columnDef.meta?.headClassName)}
                       aria-sort={sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined}
                     >
                       {header.isPlaceholder ? null : server ? <table.FlexRender header={header} /> : <SortableHeader header={header} table={table} />}

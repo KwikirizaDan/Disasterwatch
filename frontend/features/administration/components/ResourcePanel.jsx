@@ -95,7 +95,8 @@ export default function ResourcePanel({ config }) {
   const [filters, setFilters] = useState({});
   const [editing, setEditing] = useState(null); // { item } ; item null means "new"
   const [deleting, setDeleting] = useState(null);
-  const [menuAction, setMenuAction] = useState(null); // { action, row } from a row's ⋯ menu
+  const [menuAction, setMenuAction] = useState(null);
+  const [selection, setSelection] = useState({}); // { action, row } from a row's ⋯ menu
   const newDraftKey = `${config.key}:new`;
   const newDraft = useDraft(config.canCreate ? newDraftKey : "__none__");
   const q = useDebounced(search.trim());
@@ -343,11 +344,12 @@ export default function ResourcePanel({ config }) {
     );
   }
 
+  const picked = rows.filter((row) => selection[row.id]);
   const exportPage = () =>
     downloadCsv(
       `${config.key}-${today()}.csv`,
       config.columns.map((c) => c.label),
-      rows.map((row) =>
+      (picked.length ? picked : rows).map((row) =>
         config.columns.map((c) =>
           c.value ? c.value(row) : textOf(c.render(row)),
         ),
@@ -445,7 +447,7 @@ export default function ResourcePanel({ config }) {
                   disabled={rows.length === 0}
                 >
                   <Download aria-hidden />
-                  Export these rows as CSV
+                  {picked.length ? `Export ${picked.length} selected as CSV` : "Export these rows as CSV"}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => refreshAll()}>
                   <RefreshCw aria-hidden />
@@ -465,6 +467,9 @@ export default function ResourcePanel({ config }) {
           </>
         }
         toolbar={toolbar}
+        selectable
+        rowSelection={selection}
+        onRowSelectionChange={setSelection}
         mode={config.mode}
         label={config.label}
         columns={columns}
